@@ -67,17 +67,17 @@ export function LandingPage() {
               className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/65 via-foreground/55 to-foreground/90"
             />
 
-            <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-16 pb-10 text-center sm:px-8 sm:pt-24 sm:pb-12">
-              <div className="inline-flex items-center gap-2 rounded-full border border-surface/20 bg-surface/10 px-3.5 py-1 text-xs font-medium text-surface">
-                <Sparkles aria-hidden className="size-3.5 text-primary" />
+            <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-12 text-center sm:px-8 sm:pt-28 sm:pb-14">
+              <div className="inline-flex items-center gap-2 rounded-full border border-surface/20 bg-surface/10 px-4 py-1.5 text-sm font-medium text-surface">
+                <Sparkles aria-hidden className="size-4 text-primary" />
                 <span>Multi-Tenant Cloud POS for Growing Businesses</span>
               </div>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-surface sm:text-5xl lg:text-6xl">
+              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-surface sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
                 Does your POS give you more time with your customers?
               </h1>
 
-              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-surface/85 sm:text-base">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-surface/90 sm:text-lg">
                 Your POS should do more than process transactions. Retovix POS handles billing, stock, branch transfers, and GST reports — so you spend less time managing details and more time growing your store.
               </p>
 

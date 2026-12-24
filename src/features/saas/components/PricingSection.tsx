@@ -96,20 +96,20 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
                   </Button>
                 </div>
 
-                <p className="mt-4 min-h-10 text-xs font-medium text-foreground">{tier.tagline}</p>
+                <p className="mt-4 min-h-10 text-sm font-medium text-foreground">{tier.tagline}</p>
               </div>
 
-              <div className="mt-4 flex items-center gap-2 border-y border-line py-3 text-xs font-medium text-foreground">
-                <Check aria-hidden className="size-3.5 shrink-0 text-primary" />
+              <div className="mt-4 flex items-center gap-2 border-y border-line py-3 text-sm font-medium text-foreground">
+                <Check aria-hidden className="size-4 shrink-0 text-primary" />
                 <span>{tier.volumeLine}</span>
               </div>
 
               <div className="mt-4 flex-1">
-                <p className="text-xs font-semibold text-foreground">{tier.inheritsLabel}</p>
-                <ul className="mt-3 space-y-2.5 text-xs text-muted">
+                <p className="text-sm font-semibold text-foreground">{tier.inheritsLabel}</p>
+                <ul className="mt-3 space-y-2.5 text-sm text-muted">
                   {tier.features.map((feat) => (
                     <li key={feat.text} className="flex items-start gap-2">
-                      <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
                       <span className="leading-snug text-foreground/90">
                         {feat.text}
                         {feat.badge && (
