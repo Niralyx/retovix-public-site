@@ -15,6 +15,14 @@
     font-family: var(--font-sans);
   }
 
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -32,6 +40,22 @@
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
     transition: background-color 999999s ease-out 0s, color 999999s ease-out 0s;
+  }
+
+  .animate-kenburns {
+    animation: kenburns 22s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+    will-change: transform;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {

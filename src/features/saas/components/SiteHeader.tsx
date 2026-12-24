@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { Menu, Phone, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
@@ -20,13 +20,17 @@ export function SiteHeader() {
   const { pathname } = useLocation();
 
   return (
-    <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface">
+    <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to={ROUTES.home} className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           <AppLogo />
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
+            <Phone aria-hidden className="size-3.5 text-foreground" />
+            Toll free - 1800 102 9944
+          </span>
           {NAV_LINKS.map((item) => {
             const active = pathname === item.to;
             return (
@@ -35,7 +39,7 @@ export function SiteHeader() {
                 to={item.to}
                 className={cn(
                   'text-sm font-medium transition-colors',
-                  active ? 'text-primary' : 'text-muted hover:text-foreground',
+                  active ? 'text-primary' : 'text-foreground/80 hover:text-primary',
                 )}
               >
                 {item.label}
@@ -63,14 +67,14 @@ export function SiteHeader() {
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="md:hidden"
+          className="lg:hidden"
         >
           {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
         </Button>
       </div>
 
       {open && (
-        <div className="border-t border-line bg-surface px-4 py-4 md:hidden">
+        <div className="border-t border-line bg-surface px-4 py-4 lg:hidden">
           <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
             {NAV_LINKS.map((item) => (
               <Link

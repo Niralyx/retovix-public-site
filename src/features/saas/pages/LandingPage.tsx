@@ -1,119 +1,307 @@
-import { ArrowRight, BarChart3, Boxes, Check, Layers, ShieldCheck, Store, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, Check, Layers, Play, ShieldCheck, Sparkles, Store, UtensilsCrossed, X } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
+import { AnimatedStat } from '../components/AnimatedStat';
+import { InteractiveWorkflowShowcase } from '../components/InteractiveWorkflowShowcase';
 import { PricingSection } from '../components/PricingSection';
+import { ScrollReveal } from '../components/ScrollReveal';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 
-const HIGHLIGHTS = [
-  { icon: Store, title: 'Multi-branch billing', desc: 'Fast barcode checkout, weighed items, split payments, and offline-ready registers across every counter.' },
-  { icon: Boxes, title: 'Real-time stock ledger', desc: 'Branch-level moving-average valuation, inter-branch transfers, low-stock alerts, and expiry control.' },
-  { icon: BarChart3, title: 'Owner console & GST reports', desc: 'Consolidated all-branch revenue, P&L, tax summaries, and register variance from anywhere.' },
-  { icon: ShieldCheck, title: 'Isolated tenant database', desc: 'Every organization gets a dedicated private database provisioned automatically at signup.' },
+const TRUSTED_BRANDS = [
+  'Siva Bakery',
+  'Madurai Fresh',
+  'Kovai Organics',
+  'Deccan Mart',
+  'Nila Apparel',
+  'SpiceRoute Cafe',
+  'Urban Electronics',
+  'Aarav Hardware',
+];
+
+const JOURNEY_STEPS = [
+  {
+    step: '01',
+    title: 'Pick a plan & sign up',
+    desc: 'Start on Free or try Standard, Professional, or Premium free for 15 days — no credit card required.',
+  },
+  {
+    step: '02',
+    title: 'Verify email OTP',
+    desc: 'Confirm your identity with a quick 6-digit verification code sent straight to your inbox.',
+  },
+  {
+    step: '03',
+    title: 'Set up business profile',
+    desc: 'Choose Retail or Restaurant vertical, currency, GSTIN, state, fiscal year, and inventory start date.',
+  },
+  {
+    step: '04',
+    title: 'Open tenant dashboard',
+    desc: 'Receive your dedicated isolated database, unique organization ID, and instant POS dashboard URL.',
+  },
 ];
 
 export function LandingPage() {
+  const [demoOpen, setDemoOpen] = useState(false);
+
   return (
     <div className="flex min-h-dvh flex-col bg-page text-foreground">
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="border-b border-line bg-surface">
-          <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2">
-            <div>
-              <Badge variant="primary" size="md">15-day free trial &middot; No card required</Badge>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-                One POS built for every retail shop and branch.
-              </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-                Bill customers in seconds, track branch inventory in real time, manage suppliers and GST invoices, and monitor every store from one owner dashboard.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`}>
-                  <Button size="lg" rightIcon={ArrowRight}>Start Free Trial</Button>
-                </Link>
-                <Link to={ROUTES.pricing}>
-                  <Button size="lg" variant="outline">View Pricing</Button>
-                </Link>
+        {/* Hero section inspired by modern dark-backdrop retail POS storytelling */}
+        <section className="mx-auto w-full max-w-[1400px] px-3 pt-3 sm:px-6 sm:pt-4">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-foreground text-surface">
+            <img
+              src="/images/hero-pos-scene.jpg"
+              alt="Store owner handing over an order at a modern Retovix POS counter"
+              className="animate-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/65 via-foreground/55 to-foreground/90"
+            />
+
+            <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-16 pb-10 text-center sm:px-8 sm:pt-24 sm:pb-12">
+              <div className="inline-flex items-center gap-2 rounded-full border border-surface/20 bg-surface/10 px-3.5 py-1 text-xs font-medium text-surface">
+                <Sparkles aria-hidden className="size-3.5 text-primary" />
+                <span>Multi-Tenant Cloud POS for Growing Businesses</span>
               </div>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check aria-hidden className="size-3.5 text-primary" /> Dedicated tenant DB per shop
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check aria-hidden className="size-3.5 text-primary" /> GST &amp; E-way bill ready
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check aria-hidden className="size-3.5 text-primary" /> Setup in under 60 seconds
-                </span>
+
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-surface sm:text-5xl lg:text-6xl">
+                Does your POS give you more time with your customers?
+              </h1>
+
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-surface/85 sm:text-base">
+                Your POS should do more than process transactions. Retovix POS handles billing, stock, branch transfers, and GST reports — so you spend less time managing details and more time growing your store.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`}>
+                  <Button size="lg" rightIcon={ArrowRight} className="px-7 font-semibold uppercase tracking-wide">
+                    Access Retovix POS
+                  </Button>
+                </Link>
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  leftIcon={Play}
+                  onClick={() => setDemoOpen(true)}
+                  className="border-surface/40 bg-foreground/40 text-surface hover:bg-surface/15"
+                >
+                  Watch Demo Flow
+                </Button>
               </div>
             </div>
 
-            <div className="rounded-md border border-line bg-page p-5 sm:p-6">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <span className="text-sm font-semibold text-foreground">How Retovix onboarding works</span>
-                <Badge variant="neutral">4 steps</Badge>
+            <div className="relative z-10 border-t border-surface/15 bg-foreground/50 py-5">
+              <p className="px-4 text-center text-xs font-medium tracking-wide text-surface/75">
+                Trusted by fast-growing retail &amp; hospitality brands
+              </p>
+              <div className="mt-4 overflow-hidden">
+                <div className="animate-marquee items-center gap-10 px-4">
+                  {[...TRUSTED_BRANDS, ...TRUSTED_BRANDS].map((brand, idx) => (
+                    <span
+                      key={`${brand}-${idx}`}
+                      className="inline-flex shrink-0 items-center gap-2 text-sm font-bold tracking-tight text-surface/70 transition-colors hover:text-surface sm:text-base"
+                    >
+                      <span className="size-1.5 rounded-full bg-primary" />
+                      {brand}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <ol className="mt-4 space-y-3 text-sm">
-                {[
-                  ['1. Pick a plan & sign up', 'Choose Free or start a 15-day Standard, Professional, or Premium trial.'],
-                  ['2. Verify your email', 'Confirm your account with a 6-digit OTP verification code.'],
-                  ['3. Set up business profile', 'Choose Retail or Restaurant, state, currency, GSTIN, and fiscal year.'],
-                  ['4. Open your tenant dashboard', 'Your private database is provisioned with a dedicated workspace URL.'],
-                ].map(([title, copy]) => (
-                  <li key={title} className="rounded-md border border-line bg-surface p-3.5">
-                    <p className="font-semibold text-foreground">{title}</p>
-                    <p className="mt-0.5 text-xs text-muted">{copy}</p>
-                  </li>
-                ))}
-              </ol>
             </div>
           </div>
         </section>
 
-        <section id="features" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
+        {/* Scroll-animated proof metrics */}
+        <section className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HIGHLIGHTS.map((item) => (
-              <div key={item.title} className="rounded-md border border-line bg-surface p-5">
-                <item.icon aria-hidden className="size-5 text-primary" />
-                <h2 className="mt-3 text-base font-semibold text-foreground">{item.title}</h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.desc}</p>
-              </div>
+            <ScrollReveal delayMs={0}>
+              <AnimatedStat target={300} suffix=" ms" label="Barcode lookup" detail="Instant cart add even on large branch catalogs." />
+            </ScrollReveal>
+            <ScrollReveal delayMs={80}>
+              <AnimatedStat target={60} suffix=" sec" label="Workspace provisioning" detail="Isolated tenant DB and branch template ready fast." />
+            </ScrollReveal>
+            <ScrollReveal delayMs={160}>
+              <AnimatedStat target={15} suffix=" days" label="Full-access free trial" detail="Test multi-branch stock, GST & SMTP risk-free." />
+            </ScrollReveal>
+            <ScrollReveal delayMs={240}>
+              <AnimatedStat target={100} suffix="%" label="Tenant isolation" detail="Dedicated database per organization with meta lock." />
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* Interactive workflow preview tabs */}
+        <ScrollReveal>
+          <InteractiveWorkflowShowcase />
+        </ScrollReveal>
+
+        {/* Vertical showcases: Retail & Restaurants */}
+        <section id="retail" className="border-y border-line bg-surface">
+          <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-14 sm:px-6 md:grid-cols-2">
+            <ScrollReveal direction="left">
+              <article className="group flex h-full flex-col justify-between overflow-hidden rounded-md border border-line bg-page">
+                <div className="aspect-[16/9] overflow-hidden border-b border-line bg-foreground">
+                  <img
+                    src="/images/retail-showroom.jpg"
+                    alt="Modern retail checkout counter with Retovix POS terminal and barcode scanner"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-6 sm:p-7">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-9 items-center justify-center rounded-md bg-primary-subtle text-primary">
+                      <Store aria-hidden className="size-5" />
+                    </div>
+                    <h2 className="text-xl font-bold text-foreground">Built for Retail &amp; Chains</h2>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    Grocery marts, supermarkets, bakeries, clothing boutiques, electronics, and hardware stores get barcode billing, batches, size/color variants, weighed loose goods, and IMEI tracking.
+                  </p>
+                  <ul className="mt-4 space-y-2 text-xs font-medium text-foreground">
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Multi-branch stock transfers with transit verification</li>
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> HSN codes, CGST/SGST/IGST &amp; E-way bill readiness</li>
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Same core platform configured per branch vertical</li>
+                  </ul>
+                </div>
+                <div className="border-t border-line bg-surface px-6 py-3.5">
+                  <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                    Start retail trial <ArrowRight aria-hidden className="size-3.5" />
+                  </Link>
+                </div>
+              </article>
+            </ScrollReveal>
+
+            <ScrollReveal direction="right" delayMs={100}>
+              <article id="restaurants" className="group flex h-full flex-col justify-between overflow-hidden rounded-md border border-line bg-page">
+                <div className="aspect-[16/9] overflow-hidden border-b border-line bg-foreground">
+                  <img
+                    src="/images/restaurant-counter.jpg"
+                    alt="Bakery and espresso counter running Retovix POS tablet billing"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-6 sm:p-7">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex size-9 items-center justify-center rounded-md bg-primary-subtle text-primary">
+                      <UtensilsCrossed aria-hidden className="size-5" />
+                    </div>
+                    <h2 className="text-xl font-bold text-foreground">Restaurants, Bakeries &amp; Cafes</h2>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                    Fast counter ordering, combo meals, pre-order deposits, blind shift closing, and clean daily register reconciliation across every outlet.
+                  </p>
+                  <ul className="mt-4 space-y-2 text-xs font-medium text-foreground">
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Split payments across cash, UPI, and card</li>
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Park and resume customer carts at busy counters</li>
+                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Consolidated outlet performance for owners</li>
+                  </ul>
+                </div>
+                <div className="border-t border-line bg-surface px-6 py-3.5">
+                  <Link to={`${ROUTES.signup}?plan=standard&billing=yearly`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                    Start cafe &amp; QSR trial <ArrowRight aria-hidden className="size-3.5" />
+                  </Link>
+                </div>
+              </article>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* 4-Step onboarding flow strip */}
+        <section id="features" className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
+          <ScrollReveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <Badge variant="neutral" size="md">From pricing to live billing</Badge>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                Go live in four guided steps
+              </h2>
+            </div>
+          </ScrollReveal>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {JOURNEY_STEPS.map((item, idx) => (
+              <ScrollReveal key={item.step} delayMs={idx * 90}>
+                <div className="flex h-full flex-col justify-between rounded-md border border-line bg-surface p-5">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-primary">
+                      <Layers aria-hidden className="size-3.5" /> STEP {item.step}
+                    </span>
+                    <h3 className="mt-2.5 text-base font-bold text-foreground">{item.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.desc}</p>
+                  </div>
+                </div>
+              </ScrollReveal>
             ))}
           </div>
         </section>
 
-        <section id="retail" className="border-y border-line bg-surface">
-          <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-12 sm:px-6 md:grid-cols-2">
-            <div className="rounded-md border border-line bg-page p-6">
-              <div className="flex items-center gap-2">
-                <Layers aria-hidden className="size-5 text-primary" />
-                <h2 className="text-lg font-semibold text-foreground">Retail stores</h2>
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                Grocery, supermarkets, bakeries, clothing, electronics, and hardware stores get barcode billing, batches, size/color variants, and serial tracking.
-              </p>
-            </div>
-            <div id="restaurants" className="rounded-md border border-line bg-page p-6">
-              <div className="flex items-center gap-2">
-                <UtensilsCrossed aria-hidden className="size-5 text-primary" />
-                <h2 className="text-lg font-semibold text-foreground">Restaurants &amp; cafes</h2>
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                Fast counter billing, combos, cash register shifts, and expandable kitchen/table workflows designed to grow across locations.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <div id="solutions">
-          <PricingSection />
+        {/* Full Pricing Section */}
+        <div id="solutions" className="border-t border-line bg-surface">
+          <ScrollReveal>
+            <PricingSection />
+          </ScrollReveal>
         </div>
       </main>
 
       <SiteFooter />
+
+      {/* Interactive Workflow Demo Modal */}
+      {demoOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Retovix POS Interactive Tour"
+          className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-backdrop p-4"
+        >
+          <div className="w-full max-w-2xl rounded-md border border-line bg-surface p-6">
+            <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">Retovix POS Live Workflow Tour</h2>
+                <p className="mt-0.5 text-xs text-muted">Walk through the full SaaS customer journey or open an existing shop login.</p>
+              </div>
+              <Button type="button" variant="ghost" size="sm" aria-label="Close modal" onClick={() => setDemoOpen(false)}>
+                <X aria-hidden className="size-4" />
+              </Button>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-md border border-line bg-page p-4">
+                <ShieldCheck aria-hidden className="size-5 text-primary" />
+                <p className="mt-2 text-sm font-semibold text-foreground">1. Launch a new trial shop</p>
+                <p className="mt-1 text-xs text-muted">
+                  Choose a plan, verify your email OTP, fill out your Business Profile, and receive your organization dashboard URL.
+                </p>
+                <div className="mt-4">
+                  <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`} onClick={() => setDemoOpen(false)}>
+                    <Button size="sm" rightIcon={ArrowRight}>Try onboarding flow</Button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rounded-md border border-line bg-page p-4">
+                <Store aria-hidden className="size-5 text-foreground" />
+                <p className="mt-2 text-sm font-semibold text-foreground">2. Open POS App directly</p>
+                <p className="mt-1 text-xs text-muted">
+                  Already have a workspace? Sign in straight to the Retovix POS web application.
+                </p>
+                <div className="mt-4">
+                  <a href={`${env.appUrl}/login`}>
+                    <Button size="sm" variant="outline" rightIcon={ArrowRight}>Go to Sign in</Button>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
