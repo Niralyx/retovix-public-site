@@ -1,0 +1,42 @@
+{
+  "options": {
+    "name": "public-site",
+    "title": "Retovix POS",
+    "color": "#dc2626",
+    "layout": "navbar",
+    "locale": "en-IN",
+    "currency": "INR",
+    "country": "IN",
+    "dark": false,
+    "primary": "#cf2424"
+  },
+  "hashes": {
+    "index.html": "6c11b1ad1107",
+    "src/styles/index.css": "f3aa247e83b6",
+    "src/app/pages/HomePage.tsx": "aa7bca8eb07c",
+    "src/app/router/app.routes.tsx": "c3483cffc2f3",
+    "src/app/router/routes.tsx": "495e3b1f5801",
+    "src/app/router/router.tsx": "2fc6d2890716",
+    "src/app/App.tsx": "3c821b836ce2",
+    "src/app/App.test.tsx": "576cb36ee433",
+    "src/main.tsx": "3d66fecc25c2"
+  },
+  "steps": [
+    {
+      "id": "setup",
+      "state": "built"
+    },
+    {
+      "id": "forms",
+      "state": "built"
+    },
+    {
+      "id": "helpers",
+      "state": "built"
+    },
+    {
+      "id": "api",
+      "state": "built"
+    }
+  ]
+}
