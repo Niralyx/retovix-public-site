@@ -284,7 +284,7 @@ export function SelectControl<T extends Value>(props: SelectControlProps<T>) {
       ) : multiple && chips.length > 0 ? (
         <span className="sr-only">{selected.map((o) => o.label).join(', ')}</span>
       ) : (
-        <span className="truncate text-placeholder">{placeholder}</span>
+        <span className="truncate text-xs text-placeholder">{placeholder}</span>
       )}
       {bare && <ChevronDown aria-hidden className="size-4 shrink-0 text-muted" />}
     </button>

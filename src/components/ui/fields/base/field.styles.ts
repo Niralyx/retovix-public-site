@@ -46,7 +46,7 @@ export const frameClass = (state: FrameState, grow = false, className?: string) 
 
 /** The bare text box inside a frame. */
 export const innerInputClass =
-  'h-full min-w-0 flex-1 rounded-md bg-transparent px-3 outline-none placeholder:text-placeholder disabled:cursor-not-allowed';
+  'h-full min-w-0 flex-1 rounded-md bg-transparent px-3 outline-none placeholder:text-xs placeholder:text-placeholder disabled:cursor-not-allowed';
 
 export const popupClass =
   'z-(--z-popover) overflow-auto rounded-md border border-control-line bg-surface text-sm text-foreground outline-none';
