@@ -29,7 +29,7 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
             Simple plans built to scale with every branch
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base">
-            Start with a 15-day free trial on Standard, Professional, or Premium. No credit card needed.
+            Start with a 15-day free trial on any plan — Free, Standard, Professional, or Premium. No credit card needed.
           </p>
         </div>
       )}
@@ -55,7 +55,7 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
         </div>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {PRICING_TIERS.map((tier) => {
           const price = yearly ? tier.yearlyPrice : tier.monthlyPrice;
           const popular = Boolean(tier.popular);
@@ -64,7 +64,7 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
             <article
               key={tier.code}
               className={cn(
-                'relative flex flex-col rounded-md bg-surface p-6',
+                'relative flex flex-col rounded-md bg-surface p-5 lg:p-6',
                 popular ? 'border-2 border-foreground' : 'border border-line',
               )}
             >

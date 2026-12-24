@@ -62,9 +62,10 @@ export function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center bg-foreground px-4 py-4 sm:px-6 lg:h-dvh lg:overflow-hidden lg:py-3">
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-        <aside className="flex flex-col justify-center text-surface lg:col-span-6">
+    <div className="flex min-h-dvh flex-col md:h-dvh md:overflow-hidden">
+      <div className="flex flex-1 items-center bg-foreground px-4 py-4 sm:px-6 md:py-2">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8 lg:gap-10">
+        <aside className="flex flex-col justify-center text-surface md:col-span-6">
           <Link to={ROUTES.home} className="inline-block w-fit">
             <AppLogo inverted />
           </Link>
@@ -100,14 +101,12 @@ export function SignupPage() {
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <span className="text-base font-bold text-surface">{plan.name}</span>
-              <Badge variant="primary" size="sm">
-                {price === 0 ? 'Free forever' : '15-day free trial'}
-              </Badge>
+              <Badge variant="primary" size="sm">15-day free trial</Badge>
             </div>
             <p className="mt-0.5 text-xs text-surface/75">
               {price === 0
-                ? '₹0 /location/month'
-                : `₹${price.toLocaleString('en-IN')} /location/month billed ${billing === 'yearly' ? 'annually' : 'monthly'} after trial`}
+                ? '15-day trial included · ₹0 /location/month'
+                : `15-day trial included · ₹${price.toLocaleString('en-IN')} /location/month billed ${billing === 'yearly' ? 'annually' : 'monthly'}`}
             </p>
           </div>
 
@@ -124,11 +123,11 @@ export function SignupPage() {
           </div>
         </aside>
 
-        <main className="flex justify-center lg:col-span-6 lg:justify-end">
-          <div className="w-full max-w-[460px] rounded-md border border-line bg-surface p-5 sm:px-6 sm:py-5">
+        <main className="flex justify-center md:col-span-6 md:justify-end">
+          <div className="w-full max-w-[460px] rounded-md border border-line bg-surface p-5 sm:px-6 sm:py-4">
             <div className="text-center">
               <h2 className="text-xl font-bold text-foreground">
-                {planCode === 'free' ? 'Create your free POS account.' : 'Get started with your 15-day free trial.'}
+                Get started with your 15-day free trial.
               </h2>
               <p className="mt-0.5 text-xs text-muted">No credit card needed.</p>
             </div>
@@ -235,11 +234,7 @@ export function SignupPage() {
                 )}
               />
 
-              <p className="text-[11px] text-muted">
-                Your data will be stored in the <span className="font-semibold text-foreground">INDIA</span> data center.
-              </p>
-
-              <Button type="submit" fullWidth size="md" className="font-semibold tracking-wide uppercase">
+              <Button type="submit" fullWidth size="md" className="mt-1 font-semibold tracking-wide uppercase">
                 Sign up for free
               </Button>
             </Form>
@@ -252,7 +247,23 @@ export function SignupPage() {
             </p>
           </div>
         </main>
+        </div>
       </div>
+
+      <footer className="border-t border-line bg-surface px-4 py-2.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <div className="flex items-center gap-3">
+            <Link to={ROUTES.pricing} className="hover:text-foreground hover:underline">
+              Terms of service
+            </Link>
+            <span aria-hidden className="text-line">|</span>
+            <Link to={ROUTES.pricing} className="hover:text-foreground hover:underline">
+              Privacy Policy
+            </Link>
+          </div>
+          <span>&copy; {new Date().getFullYear()}, Retovix Technologies Pvt. Ltd.</span>
+        </div>
+      </footer>
     </div>
   );
 }

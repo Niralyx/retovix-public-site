@@ -75,3 +75,13 @@ it('walks from pricing -> signup -> verify email -> business setup -> tenant org
     'http://localhost:5173/?tenant=siva-mart&name=Siva+Mart&plan=professional',
   );
 });
+
+it('shows 15-day free trial and signup footer for every chosen plan without data center notice', () => {
+  start('/signup?plan=free&billing=yearly');
+  expect(screen.getByText('Get started with your 15-day free trial.')).toBeVisible();
+  expect(screen.getByText('No credit card needed.')).toBeVisible();
+  expect(screen.queryByText(/INDIA data center/i)).toBeNull();
+  expect(screen.getByRole('link', { name: 'Terms of service' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
+  expect(screen.getByText(/Retovix Technologies Pvt\. Ltd\./)).toBeVisible();
+});

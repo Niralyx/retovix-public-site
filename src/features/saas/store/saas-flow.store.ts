@@ -126,7 +126,7 @@ export const saasFlowStore = {
     const billing = memoryState.account?.billing ?? 'yearly';
     const slug = toSlug(input.businessName);
     const orgId = String(60100000000 + Math.floor(Math.random() * 8999999));
-    const trialLabel = plan === 'free' ? 'FREE PLAN' : `${plan.toUpperCase()} TRIAL`;
+    const trialLabel = `${plan.toUpperCase()} TRIAL`;
     const created: ProvisionedOrganization = {
       id: `org_${Date.now().toString(36)}`,
       orgId,
