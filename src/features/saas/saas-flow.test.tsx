@@ -55,10 +55,12 @@ it('walks from pricing -> signup -> verify email -> business setup -> tenant org
   await user.click(screen.getByRole('button', { name: /Sign up for free/i }));
 
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/verify-email'));
+  expect(screen.getByText('Verify your sign-up')).toBeVisible();
+  expect(screen.getByText('Enter the one-time password sent to your email address.')).toBeVisible();
+  expect(screen.getByText((_c, el) => el?.tagName === 'P' && el.textContent === 'OTP sent to pandi@sivamart.in')).toBeVisible();
 
-  await user.click(screen.getByLabelText(/Verification code/));
-  await user.paste('123456');
-  await user.click(screen.getByRole('button', { name: /Verify & continue/i }));
+  await user.type(screen.getByLabelText(/Verification code/), '123456');
+  await user.click(screen.getByRole('button', { name: 'Verify' }));
 
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/setup-business'));
   expect(screen.getByText('Set up your Business profile')).toBeVisible();
