@@ -28,7 +28,7 @@ export function AuthSplitLayout({
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="flex flex-1 items-center overflow-x-auto bg-foreground px-4 py-4 sm:px-6 md:py-3">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 sm:min-w-[740px] sm:grid-cols-12 sm:gap-8 lg:gap-10">
+        <div className="mx-auto grid w-full max-w-[1060px] grid-cols-1 items-center gap-8 sm:min-w-[740px] sm:grid-cols-12 sm:gap-10 lg:gap-14">
           <aside className="flex flex-col justify-center text-surface sm:col-span-6">
             <Link to={ROUTES.home} className="inline-block w-fit">
               <AppLogo inverted />
@@ -89,23 +89,23 @@ export function AuthSplitLayout({
             </div>
           </aside>
 
-          <main className="flex flex-col items-center sm:col-span-6 sm:items-end">
-            <div className="w-full max-w-[460px] rounded-md border border-line bg-surface p-5 sm:px-6 sm:py-5">
+          <main className="flex flex-col items-center sm:col-span-6">
+            <div className="w-full max-w-[420px] rounded-md border border-line bg-subtle p-6 sm:px-6 sm:py-7">
               {children}
             </div>
-            {belowCard && <div className="mt-4 w-full max-w-[460px] text-center">{belowCard}</div>}
+            {belowCard && <div className="mt-4 w-full max-w-[420px] text-center">{belowCard}</div>}
           </main>
         </div>
       </div>
 
-      <footer className="border-t border-line bg-surface px-4 py-2.5 sm:px-8">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <footer className="border-t border-surface/15 bg-foreground px-4 py-2.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1060px] flex-wrap items-center justify-between gap-2 text-xs text-surface/70">
           <div className="flex items-center gap-3">
-            <Link to={ROUTES.pricing} className="hover:text-foreground hover:underline">
+            <Link to={ROUTES.pricing} className="hover:text-surface hover:underline">
               Terms of service
             </Link>
-            <span aria-hidden className="text-line">|</span>
-            <Link to={ROUTES.pricing} className="hover:text-foreground hover:underline">
+            <span aria-hidden className="text-surface/25">|</span>
+            <Link to={ROUTES.pricing} className="hover:text-surface hover:underline">
               Privacy Policy
             </Link>
           </div>

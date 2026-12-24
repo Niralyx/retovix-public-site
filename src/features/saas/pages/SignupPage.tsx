@@ -60,7 +60,7 @@ export function SignupPage() {
   return (
     <AuthSplitLayout planCode={planCode} billing={billing}>
       <div className="text-center">
-        <h2 className="text-xl font-bold text-foreground">
+        <h2 className="text-lg font-bold text-foreground">
           Get started with your 15-day free trial.
         </h2>
         <p className="mt-0.5 text-xs text-muted">No credit card needed.</p>
