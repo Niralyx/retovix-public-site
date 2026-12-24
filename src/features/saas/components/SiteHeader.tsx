@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
-import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
+import { useAuth } from '@/features/auth';
+import { AccountMenu } from '@/features/organization/components/AccountMenu';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
@@ -18,6 +19,8 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const { status } = useAuth();
+  const signedIn = status === 'signedIn';
 
   return (
     <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface/95 backdrop-blur-sm">
@@ -48,16 +51,22 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <a
-            href={`${env.appUrl}/login`}
-            className="text-sm font-medium text-foreground transition-colors hover:text-primary"
-          >
-            Sign in
-          </a>
-          <Link to={ROUTES.signup}>
-            <Button size="sm">Sign Up Now</Button>
-          </Link>
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          {status === 'loading' ? (
+            // Keeps the place, so the links do not flash for signed-in people.
+            <span aria-hidden className="size-9 rounded-full bg-subtle" />
+          ) : signedIn ? (
+            <AccountMenu />
+          ) : (
+            <div className="hidden items-center gap-3 md:flex">
+              <Link to={ROUTES.login} className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+                Sign in
+              </Link>
+              <Link to={ROUTES.signup}>
+                <Button size="sm">Sign Up Now</Button>
+              </Link>
+            </div>
+          )}
         </div>
 
         <Button
@@ -86,17 +95,20 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
-              <a
-                href={`${env.appUrl}/login`}
-                className="inline-flex h-control items-center justify-center rounded-md border border-control-line bg-surface px-4 text-sm font-medium text-foreground"
-              >
-                Sign in
-              </a>
-              <Link to={ROUTES.signup} onClick={() => setOpen(false)}>
-                <Button fullWidth>Sign Up Now</Button>
-              </Link>
-            </div>
+            {!signedIn && status !== 'loading' && (
+              <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
+                <Link
+                  to={ROUTES.login}
+                  onClick={() => setOpen(false)}
+                  className="inline-flex h-control items-center justify-center rounded-md border border-control-line bg-surface px-4 text-sm font-medium text-foreground"
+                >
+                  Sign in
+                </Link>
+                <Link to={ROUTES.signup} onClick={() => setOpen(false)}>
+                  <Button fullWidth>Sign Up Now</Button>
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       )}

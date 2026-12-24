@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
 import { Badge } from '@/components/ui/badge';
 import { ROUTES } from '@/config/routes';
-import { PRICING_TIERS, type BillingCycle, type PlanCode } from '../data/plans';
+import { PRICING_TIERS, type BillingCycle, type PlanCode } from '@/features/saas/data/plans';
 
-interface AuthSplitLayoutProps {
+interface OrganizationAuthLayoutProps {
   planCode?: PlanCode | undefined;
   billing?: BillingCycle | undefined;
   showPlanSummary?: boolean;
@@ -14,14 +14,14 @@ interface AuthSplitLayoutProps {
   belowCard?: ReactNode;
 }
 
-/** Shared black/blue/white split frame for Signup and Email Verification (keeps columns side-by-side across zoom). */
-export function AuthSplitLayout({
+/** Split frame of the sign-up, sign-in and password pages (keeps columns side-by-side across zoom). */
+export function OrganizationAuthLayout({
   planCode = 'professional',
   billing = 'yearly',
   showPlanSummary = true,
   children,
   belowCard,
-}: AuthSplitLayoutProps) {
+}: OrganizationAuthLayoutProps) {
   const plan = PRICING_TIERS.find((p) => p.code === planCode) ?? PRICING_TIERS[2]!;
   const price = billing === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
 
@@ -66,11 +66,11 @@ export function AuthSplitLayout({
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <span className="text-base font-bold text-surface">{plan.name}</span>
-                  <Badge variant="primary" size="sm">15-day free trial</Badge>
+                  {price > 0 && <Badge variant="primary" size="sm">15-day free trial</Badge>}
                 </div>
                 <p className="mt-0.5 text-xs text-surface/75">
                   {price === 0
-                    ? '15-day trial included · ₹0 /location/month'
+                    ? '₹0 /location/month'
                     : `15-day trial included · ₹${price.toLocaleString('en-IN')} /location/month billed ${billing === 'yearly' ? 'annually' : 'monthly'}`}
                 </p>
               </div>

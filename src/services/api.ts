@@ -3,6 +3,13 @@ import { createApiClient } from './api-client';
 import { ApiError } from './api-error';
 import { session } from './session';
 
+/** The shape of every successful answer. */
+export interface ApiAnswer<T> {
+  success: true;
+  message: string;
+  data: T;
+}
+
 /** The client every feature service uses. */
 export const api = createApiClient({
   baseUrl: env.apiUrl,
@@ -10,9 +17,9 @@ export const api = createApiClient({
   onSessionEnd: session.end,
   refresh: async () => {
     try {
-      const { accessToken } = await api.post<{ accessToken: string }>('/auth/refresh', undefined, { skipAuth: true });
-      session.setToken(accessToken);
-      return accessToken;
+      const { data } = await api.post<ApiAnswer<{ accessToken: string }>>('/organization/auth/refresh', undefined, { skipAuth: true });
+      session.setToken(data.accessToken);
+      return data.accessToken;
     } catch (error) {
       // Only a clear "no" ends the session. Network failures do not.
       if (error instanceof ApiError && [400, 401, 403].includes(error.status)) {

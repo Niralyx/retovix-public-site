@@ -1,19 +1,30 @@
-import { Check, CheckCircle2, Database, Loader2, LogOut, Plus, Store, UtensilsCrossed } from 'lucide-react';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Check, LogOut, Plus, Store, UtensilsCrossed } from 'lucide-react';
+import { useCallback, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, FormField } from '@/components/form';
 import { AppLogo } from '@/components/layout/logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CountrySelect, CurrencySelect, DatePicker, Dropdown, Input, PhoneInput, TimezoneSelect } from '@/components/ui/fields';
-import { Progress } from '@/components/ui/loader';
 import { appConfig } from '@/config/app.config';
 import { ROUTES } from '@/config/routes';
+import { useAuth } from '@/features/auth';
+import { BUSINESS_TYPES_BY_VERTICAL, INDIAN_STATES } from '@/features/saas/data/plans';
 import { cn } from '@/lib/cn';
 import { todayIso } from '@/utils/date';
-import { BUSINESS_TYPES_BY_VERTICAL, INDIAN_STATES } from '../data/plans';
-import { saasFlowStore } from '../store/saas-flow.store';
+import { ProvisioningProgress } from '../components/ProvisioningProgress';
+import { organizationKeys, organizationService } from '../services/organization.service';
+import type { Provisioning } from '../types/organization.types';
+import { initialsOf } from '../utils/format';
+import { selectedPlan } from '../utils/selected-plan';
+
+const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i;
+
+const monthName = (month: number) => new Date(2000, month, 1).toLocaleString('en', { month: 'long' });
+/** The value is the first month, 1 to 12. */
+const FISCAL_YEARS = Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${monthName(i)} - ${monthName(i + 11)}` }));
 
 const SIDEBAR_CAPABILITIES = [
   'Inventory Management',
@@ -30,13 +41,6 @@ const SIDEBAR_CAPABILITIES = [
   'Online Store',
 ];
 
-const PROVISIONING_STAGES = [
-  'Reserving unique tenant workspace slug',
-  'Provisioning isolated tenant database & collections',
-  'Seeding branches, tax rates, units, and vertical modules',
-  'Generating your tenant dashboard URL',
-];
-
 interface BusinessProfileValues {
   vertical: 'retail' | 'restaurant';
   businessName: string;
@@ -48,6 +52,7 @@ interface BusinessProfileValues {
   street: string;
   city: string;
   postalCode: string;
+  fiscalYearStartMonth: string | null;
   timezone: string | null;
   currency: string | null;
   inventoryStartDate: string;
@@ -55,23 +60,29 @@ interface BusinessProfileValues {
 
 export function BusinessSetupPage() {
   const navigate = useNavigate();
-  const state = saasFlowStore.getState();
-  const account = state.account;
+  const [params] = useSearchParams();
+  const client = useQueryClient();
+  const { user, signOut } = useAuth();
+  const signup = user?.signup;
+  const { plan, billing } = selectedPlan(params, signup);
   const [showAddress, setShowAddress] = useState(false);
-  const [provisioningStep, setProvisioningStep] = useState<number | null>(null);
+  const [started, setStarted] = useState<Provisioning | null>(null);
+  // The same key for every try, so a lost answer cannot create the business twice.
+  const [requestKey] = useState(() => crypto.randomUUID());
 
   const form = useForm<BusinessProfileValues>({
     defaultValues: {
-      vertical: account?.industry === 'restaurant' ? 'restaurant' : 'retail',
+      vertical: signup?.industry === 'restaurant' ? 'restaurant' : 'retail',
       businessName: '',
-      phone: account?.phone ?? '+91',
-      businessType: account?.industry || null,
+      phone: user?.phone ?? '+91',
+      businessType: signup?.industry || null,
       country: appConfig.country,
-      state: account?.state ?? 'Tamil Nadu',
+      state: signup?.state ?? 'Tamil Nadu',
       gstin: '',
       street: '',
       city: '',
       postalCode: '',
+      fiscalYearStartMonth: '4',
       timezone: 'Asia/Kolkata',
       currency: appConfig.currency,
       inventoryStartDate: todayIso(),
@@ -79,44 +90,33 @@ export function BusinessSetupPage() {
   });
 
   const vertical = useWatch({ control: form.control, name: 'vertical' });
-  const currency = useWatch({ control: form.control, name: 'currency' });
-  const timezone = useWatch({ control: form.control, name: 'timezone' });
-
-  if (!account) return <Navigate to={ROUTES.signup} replace />;
-  if (!account.verified) return <Navigate to={ROUTES.verifyEmail} replace />;
 
   const businessTypeOptions = [...BUSINESS_TYPES_BY_VERTICAL[vertical]];
 
-  const handleSignOut = () => {
-    saasFlowStore.signOut();
-    void navigate(ROUTES.home);
+  const leave = async () => {
+    await navigate(ROUTES.home);
+    // Signed out here even when the server does not answer.
+    await signOut().catch(() => undefined);
   };
 
-  const submit = async (values: BusinessProfileValues) => {
-    await saasFlowStore.provisionWithProgress(
-      {
-        vertical: values.vertical,
-        businessName: values.businessName,
-        phone: values.phone,
-        businessType: values.businessType ?? 'general',
-        country: values.country ?? 'IN',
-        state: values.state ?? 'Tamil Nadu',
-        gstin: values.gstin.trim() || undefined,
-        currency: values.currency ?? 'INR',
-        timezone: values.timezone ?? 'Asia/Kolkata',
-        inventoryStartDate: values.inventoryStartDate,
-      },
-      setProvisioningStep,
-    );
-    await navigate(ROUTES.organizations);
+  const submit = async ({ businessType, country, state, gstin, fiscalYearStartMonth, timezone, currency, ...values }: BusinessProfileValues) => {
+    setStarted(await organizationService.create({
+      ...values, plan, billing,
+      businessName: values.businessName.trim(),
+      businessType: businessType ?? '',
+      country: country ?? appConfig.country,
+      state: state ?? '',
+      ...(gstin.trim() && { gstin: gstin.trim() }),
+      fiscalYearStartMonth: Number(fiscalYearStartMonth ?? 4),
+      timezone: timezone ?? '',
+      currency: currency ?? '',
+    }, requestKey));
   };
 
-  const initials = account.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? '')
-    .join('');
+  const openOrganizations = useCallback(async () => {
+    await client.invalidateQueries({ queryKey: organizationKeys.list, exact: true });
+    await navigate(ROUTES.organizations, { replace: true });
+  }, [client, navigate]);
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
@@ -142,17 +142,17 @@ export function BusinessSetupPage() {
 
         <div className="mt-8 flex items-center gap-3 border-t border-surface/15 pt-5">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
-            {initials || 'U'}
+            {initialsOf(user?.name ?? '')}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-surface">{account.name}</p>
-            <p className="truncate text-[11px] text-surface/70">{account.email}</p>
+            <p className="truncate text-xs font-semibold text-surface">{user?.name}</p>
+            <p className="truncate text-[11px] text-surface/70">{user?.email}</p>
             <Button
               type="button"
               variant="link"
               size="sm"
               leftIcon={LogOut}
-              onClick={handleSignOut}
+              onClick={() => void leave()}
               className="mt-0.5 h-auto p-0 text-[11px] font-medium text-primary hover:text-surface"
             >
               Sign Out
@@ -168,43 +168,8 @@ export function BusinessSetupPage() {
             <div className="mt-2 h-0.5 w-10 bg-primary" />
           </div>
 
-          {provisioningStep !== null ? (
-            <div className="mt-8 rounded-md border border-line bg-page p-6">
-              <div className="flex items-center gap-2.5">
-                <Database aria-hidden className="size-5 text-primary" />
-                <h2 className="text-base font-semibold text-foreground">Creating your Retovix tenant workspace...</h2>
-              </div>
-              <div className="mt-4">
-                <Progress
-                  label={PROVISIONING_STAGES[provisioningStep - 1] ?? 'Finalizing workspace'}
-                  value={Math.round((provisioningStep / PROVISIONING_STAGES.length) * 100)}
-                  showValue
-                />
-              </div>
-              <ul className="mt-5 space-y-2.5">
-                {PROVISIONING_STAGES.map((label, idx) => {
-                  const stepNo = idx + 1;
-                  const done = stepNo < provisioningStep;
-                  const active = stepNo === provisioningStep;
-                  return (
-                    <li
-                      key={label}
-                      className={cn(
-                        'flex items-center gap-2.5 rounded-md border px-3.5 py-2.5 text-sm',
-                        active ? 'border-primary bg-surface font-medium text-foreground' : 'border-line bg-surface text-muted',
-                      )}
-                    >
-                      {done ? (
-                        <CheckCircle2 aria-hidden className="size-4 shrink-0 text-success" />
-                      ) : (
-                        <Loader2 aria-hidden className={cn('size-4 shrink-0', active ? 'animate-spin text-primary' : 'text-muted')} />
-                      )}
-                      <span>{label}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+          {started ? (
+            <ProvisioningProgress started={started} onReady={openOrganizations} />
           ) : (
             <Form form={form} onSubmit={submit} className="mt-7 gap-5">
               <div>
@@ -286,7 +251,7 @@ export function BusinessSetupPage() {
                   control={form.control}
                   name="country"
                   rules={{ required: 'Select country' }}
-                  render={(field) => <CountrySelect {...field} label="Country" required />}
+                  render={(field) => <CountrySelect {...field} label="Country" required disabled />}
                 />
                 <FormField
                   control={form.control}
@@ -306,6 +271,7 @@ export function BusinessSetupPage() {
                 <FormField
                   control={form.control}
                   name="gstin"
+                  rules={{ validate: (v) => !v.trim() || GSTIN.test(v.trim()) || 'Enter a valid 15 digit GSTIN number' }}
                   render={(field) => (
                     <Input
                       {...field}
@@ -353,7 +319,10 @@ export function BusinessSetupPage() {
               <section className="border-t border-line pt-5">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-semibold underline underline-offset-4 text-foreground">More Info</h2>
-                  <Badge variant="neutral" size="sm">{account.plan.toUpperCase()} {account.plan === 'free' ? 'PLAN' : 'TRIAL'}</Badge>
+                  <span className="flex items-center gap-2">
+                    <Badge variant="neutral" size="sm">{plan.toUpperCase()} {plan === 'free' ? 'PLAN' : 'TRIAL'}</Badge>
+                    <Link to={ROUTES.pricing} className="text-xs font-medium text-primary hover:underline">Change plan</Link>
+                  </span>
                 </div>
 
                 <div className="mt-4 space-y-3 text-sm">
@@ -381,9 +350,16 @@ export function BusinessSetupPage() {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 sm:grid-cols-3 sm:items-center">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:items-center">
                     <span className="text-muted">Fiscal Year:</span>
-                    <span className="font-medium text-foreground sm:col-span-2">April - March</span>
+                    <div className="sm:col-span-2">
+                      <FormField
+                        control={form.control}
+                        name="fiscalYearStartMonth"
+                        rules={{ required: 'Select a fiscal year' }}
+                        render={(f) => <Dropdown {...f} label="Fiscal Year" hideLabel options={FISCAL_YEARS} required />}
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:items-center">
                     <span className="text-muted">
@@ -401,12 +377,12 @@ export function BusinessSetupPage() {
                 </div>
 
                 <p className="mt-4 text-xs text-muted">
-                  Defaults applied: <span className="font-medium text-foreground">{currency}</span> &middot; <span className="font-medium text-foreground">{timezone}</span>. You can update preferences from Settings anytime.
+                  You can update some of these preferences from Settings anytime.
                 </p>
               </section>
 
-              <div className="pt-2">
-                <Button type="submit" size="lg">
+              <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 py-4 sm:-mx-10 sm:px-10 lg:-mx-14 lg:px-14">
+                <Button type="submit" size="lg" isLoading={form.formState.isSubmitting}>
                   Get Started
                 </Button>
               </div>

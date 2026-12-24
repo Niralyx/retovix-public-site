@@ -14,7 +14,7 @@ interface GuardProps {
 }
 
 const defaultError = (retry: () => void) => (
-  <div role="alert">
+  <div role="alert" className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center text-sm text-foreground">
     <p>Could not reach the server.</p>
     <Button onClick={retry}>Try again</Button>
   </div>
@@ -33,13 +33,13 @@ export function ProtectedRoute({ loader = null, error = defaultError, loginPath 
 }
 
 /** Login and register: signed-in people go back to where they came from. */
-export function GuestRoute({ loader = null }: Pick<GuardProps, 'loader'>) {
+export function GuestRoute({ loader = null, signedInPath }: Pick<GuardProps, 'loader'> & { signedInPath?: (search: string) => string }) {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'loading') return loader;
   if (status === 'signedIn') {
     const state = location.state as { from?: unknown } | null;
-    return <Navigate to={safePath(state?.from)} replace />;
+    return <Navigate to={safePath(state?.from, signedInPath?.(location.search))} replace />;
   }
   return <Outlet />;
 }

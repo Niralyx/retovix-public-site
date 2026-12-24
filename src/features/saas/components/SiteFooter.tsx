@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
-import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 
 export function SiteFooter() {
@@ -17,7 +16,7 @@ export function SiteFooter() {
           <Link to={ROUTES.pricing} className="hover:text-surface">Pricing</Link>
           <Link to={ROUTES.signup} className="hover:text-surface">Free trial</Link>
           <Link to={ROUTES.organizations} className="hover:text-surface">Organizations</Link>
-          <a href={`${env.appUrl}/login`} className="hover:text-surface">Sign in</a>
+          <Link to={ROUTES.login} className="hover:text-surface">Sign in</Link>
         </div>
       </div>
       <div className="border-t border-surface/15">

@@ -18,10 +18,14 @@
 ## SaaS Onboarding Flow
 
 1. **Landing & Pricing (`/`, `/pricing`)**: Monthly/Yearly toggle in INR (`₹`) across `FREE`, `STANDARD`, `PROFESSIONAL` (*Most Popular*), and `PREMIUM` tiers.
-2. **Trial Sign-Up (`/signup`)**: Dark-split registration form collecting name, email, password, industry, mobile number, state, and terms acceptance.
-3. **Email Verification (`/verify-email`)**: 6-digit OTP verification with resend cooldown.
-4. **Business Profile Setup (`/setup-business`)**: Retail/Restaurant vertical selector, business details, country/state, GSTIN, address, currency, timezone, inventory start date, and tenant provisioning stages.
+2. **Trial Sign-Up (`/organization/signup`)**: Dark-split registration form collecting name, email, password, industry, mobile number, state, and terms acceptance.
+3. **Email Verification (`/organization/verify-email`)**: 6-digit OTP verification with resend cooldown.
+4. **Business Profile Setup (`/organization/setup`)**: Retail/Restaurant vertical selector, business details, country/state, GSTIN, address, currency, timezone, inventory start date, and tenant provisioning stages.
 5. **Tenant Organizations (`/organizations`)**: Displays provisioned tenant ID, trial status, and clickable **Dashboard URL** (`Go to Organization` linking into `retovix-web`).
+6. **Sign in (`/organization/login`)**, forgot and reset password. While the session is valid, the header shows a profile icon instead of the sign-in links.
+7. **Plan and billing (`/organization/billing/:organizationId`)**: Current plan, trial end, and plan changes. No online payment yet.
+
+These pages need the API (`retovix-api`, port 3000) running.
 
 ---
 

@@ -10,6 +10,7 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 - `@/components/ui/alert` Alert
 - `@/components/ui/badge` Badge
 - `@/components/ui/button` Button, IconButton
+- `@/components/ui/dropdown-menu` DropdownMenu
 - `@/components/ui/fields` FieldShell, CheckboxBox, Checkbox, CheckboxGroup, RadioGroup, Switch, DateControl, DatePicker, DateRangePicker, DateTimePicker, MonthPicker, YearPicker, TimePicker, AddressFields, CitySelect, CountrySelect, CountryMultiSelect, PhoneInput, StateSelect, CurrencyInput, NumberInput, PercentInput, Rating, Slider, RangeSlider, ColorPicker, Dropdown, Combobox, MultiDropdown, TransferList, TreeSelect, TimezoneSelect, CurrencySelect, LanguageSelect, EmailInput, InlineEdit, Input, MaskedInput, OtpInput, PasswordInput, SearchInput, Chip, TagsInput, Textarea, FileUpload, ImageUpload, AvatarUpload, SignaturePad
 - `@/components/ui/loader` PageLoader, SectionLoader, LoadingOverlay, TopProgressBar, Progress, Spinner
 - `@/components/ui/toast` Toaster
@@ -33,3 +34,4 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 ## Features
 
 - `@/features/auth`
+- `@/features/organization`

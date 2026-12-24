@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, FormField } from '@/components/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Dropdown, EmailInput, Input, PasswordInput, PhoneInput } from '@/components/ui/fields';
-import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
-import { AuthSplitLayout } from '../components/AuthSplitLayout';
-import { INDIAN_STATES, INDUSTRY_OPTIONS, type BillingCycle, type PlanCode } from '../data/plans';
-import { saasFlowStore } from '../store/saas-flow.store';
+import { INDIAN_STATES, INDUSTRY_OPTIONS } from '@/features/saas/data/plans';
+import { OrganizationAuthLayout } from '../components/OrganizationAuthLayout';
+import { organizationService } from '../services/organization.service';
+import { pendingSignup } from '../store/pending-signup';
+import { emailRules, newPasswordRules } from '../utils/rules';
+import { selectedPlan } from '../utils/selected-plan';
 
 interface SignupFormValues {
   name: string;
@@ -19,19 +22,11 @@ interface SignupFormValues {
   terms: boolean;
 }
 
-export function SignupPage() {
+export function OrganizationSignupPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const rawPlan = params.get('plan');
-  const rawBilling = params.get('billing');
-
-  const planCode: PlanCode =
-    rawPlan === 'free' || rawPlan === 'standard' || rawPlan === 'professional' || rawPlan === 'premium'
-      ? rawPlan
-      : 'professional';
-  const billing: BillingCycle = rawBilling === 'monthly' ? 'monthly' : 'yearly';
-
-  const existing = saasFlowStore.getState().account;
+  const [existing] = useState(pendingSignup.get);
+  const { plan, billing } = selectedPlan(params, existing ?? undefined);
   const form = useForm<SignupFormValues>({
     defaultValues: {
       name: existing?.name ?? '',
@@ -45,23 +40,21 @@ export function SignupPage() {
   });
 
   const submit = async (values: SignupFormValues) => {
-    saasFlowStore.startSignup({
-      name: values.name.trim(),
-      email: values.email.trim().toLowerCase(),
-      industry: values.industry ?? 'general',
-      phone: values.phone,
-      state: values.state ?? 'Tamil Nadu',
-      plan: planCode,
-      billing,
-    });
+    const { password, terms, ...rest } = values;
+    const signup = {
+      ...rest, name: rest.name.trim(), email: rest.email.trim().toLowerCase(),
+      industry: rest.industry ?? '', state: rest.state ?? '', plan, billing,
+    };
+    const sent = await organizationService.signUp({ ...signup, password, terms });
+    pendingSignup.set({ ...signup, verificationId: sent.verificationId, resendAt: Date.now() + sent.resendAfterSeconds * 1000 });
     await navigate(ROUTES.verifyEmail);
   };
 
   return (
-    <AuthSplitLayout planCode={planCode} billing={billing}>
+    <OrganizationAuthLayout planCode={plan} billing={billing}>
       <div className="text-center">
         <h2 className="text-lg font-bold text-foreground">
-          Get started with your 15-day free trial.
+          {plan === 'free' ? 'Get started with the Free plan.' : 'Get started with your 15-day free trial.'}
         </h2>
         <p className="mt-0.5 text-xs text-muted">No credit card needed.</p>
       </div>
@@ -79,10 +72,7 @@ export function SignupPage() {
         <FormField
           control={form.control}
           name="email"
-          rules={{
-            required: 'Enter your email address',
-            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address' },
-          }}
+          rules={emailRules}
           render={(field) => (
             <EmailInput {...field} showIcon clearable label="Email" hideLabel placeholder="you@company.com" required />
           )}
@@ -91,10 +81,7 @@ export function SignupPage() {
         <FormField
           control={form.control}
           name="password"
-          rules={{
-            required: 'Enter a password',
-            minLength: { value: 8, message: 'Use at least 8 characters' },
-          }}
+          rules={newPasswordRules}
           render={(field) => (
             <PasswordInput
               {...field}
@@ -168,17 +155,17 @@ export function SignupPage() {
           )}
         />
 
-        <Button type="submit" fullWidth size="md" className="mt-1 font-semibold tracking-wide uppercase">
+        <Button type="submit" fullWidth isLoading={form.formState.isSubmitting} className="mt-1 font-semibold tracking-wide uppercase">
           Sign up for free
         </Button>
       </Form>
 
       <p className="mt-3 text-center text-xs text-muted">
         Already have an account?{' '}
-        <a href={`${env.appUrl}/login`} className="font-medium text-primary hover:underline">
+        <Link to={ROUTES.login} className="font-medium text-primary hover:underline">
           Sign in
-        </a>
+        </Link>
       </p>
-    </AuthSplitLayout>
+    </OrganizationAuthLayout>
   );
 }
