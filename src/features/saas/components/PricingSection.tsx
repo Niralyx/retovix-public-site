@@ -55,7 +55,8 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
         </div>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      <div className="mt-6 overflow-x-auto pt-4 pb-2">
+        <div className="grid grid-cols-1 gap-4 sm:min-w-[960px] sm:grid-cols-4 lg:gap-5">
         {PRICING_TIERS.map((tier) => {
           const price = yearly ? tier.yearlyPrice : tier.monthlyPrice;
           const popular = Boolean(tier.popular);
@@ -125,6 +126,7 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
             </article>
           );
         })}
+      </div>
       </div>
 
       <p className="mt-8 text-center text-xs text-muted">

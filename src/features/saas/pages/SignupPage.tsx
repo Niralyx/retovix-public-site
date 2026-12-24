@@ -62,10 +62,10 @@ export function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col md:h-dvh md:overflow-hidden">
-      <div className="flex flex-1 items-center bg-foreground px-4 py-4 sm:px-6 md:py-2">
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8 lg:gap-10">
-        <aside className="flex flex-col justify-center text-surface md:col-span-6">
+    <div className="flex min-h-dvh flex-col">
+      <div className="flex flex-1 items-center overflow-x-auto bg-foreground px-4 py-4 sm:px-6 md:py-3">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 sm:min-w-[740px] sm:grid-cols-12 sm:gap-8 lg:gap-10">
+        <aside className="flex flex-col justify-center text-surface sm:col-span-6">
           <Link to={ROUTES.home} className="inline-block w-fit">
             <AppLogo inverted />
           </Link>
@@ -123,7 +123,7 @@ export function SignupPage() {
           </div>
         </aside>
 
-        <main className="flex justify-center md:col-span-6 md:justify-end">
+        <main className="flex justify-center sm:col-span-6 sm:justify-end">
           <div className="w-full max-w-[460px] rounded-md border border-line bg-surface p-5 sm:px-6 sm:py-4">
             <div className="text-center">
               <h2 className="text-xl font-bold text-foreground">
