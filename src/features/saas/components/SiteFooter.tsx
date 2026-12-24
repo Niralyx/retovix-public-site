@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
+import { APP_LINKS } from '@/config/app-links';
 import { ROUTES } from '@/config/routes';
 
 export function SiteFooter() {
@@ -14,9 +15,9 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-wrap gap-6 text-sm text-surface/80">
           <Link to={ROUTES.pricing} className="hover:text-surface">Pricing</Link>
-          <Link to={ROUTES.signup} className="hover:text-surface">Free trial</Link>
-          <Link to={ROUTES.organizations} className="hover:text-surface">Organizations</Link>
-          <Link to={ROUTES.login} className="hover:text-surface">Sign in</Link>
+          <a href={APP_LINKS.signup} className="hover:text-surface">Free trial</a>
+          <a href={APP_LINKS.organizations} className="hover:text-surface">Organizations</a>
+          <a href={APP_LINKS.login} className="hover:text-surface">Sign in</a>
         </div>
       </div>
       <div className="border-t border-surface/15">

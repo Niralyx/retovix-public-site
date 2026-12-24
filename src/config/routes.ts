@@ -1,12 +1,5 @@
+/** Pages of this site. Sign-up, sign-in and everything after are in the app: see app-links.ts. */
 export const ROUTES = {
   home: '/',
   pricing: '/pricing',
-  signup: '/organization/signup',
-  verifyEmail: '/organization/verify-email',
-  login: '/organization/login',
-  forgotPassword: '/organization/forgot-password',
-  resetPassword: '/organization/reset-password',
-  setupBusiness: '/organization/setup',
-  billing: '/organization/billing/:organizationId',
-  organizations: '/organizations',
 } as const;

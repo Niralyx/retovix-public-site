@@ -2,7 +2,7 @@
 
 # Retovix Public Site
 
-**SaaS Marketing Site, 4-Tier Pricing, Trial Sign-Up, Email OTP Verification, Business Profile Setup & Tenant Organization Launcher for Retovix POS (React 19, TypeScript, Vite 8, Tailwind CSS v4).**
+**SaaS Marketing Site and 4-Tier Pricing for Retovix POS (React 19, TypeScript, Vite 8, Tailwind CSS v4).**
 
 <p>
   <img src="https://img.shields.io/badge/React-19.3-DC2626?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
@@ -15,17 +15,11 @@
 
 ---
 
-## SaaS Onboarding Flow
+## Pages
 
-1. **Landing & Pricing (`/`, `/pricing`)**: Monthly/Yearly toggle in INR (`₹`) across `FREE`, `STANDARD`, `PROFESSIONAL` (*Most Popular*), and `PREMIUM` tiers.
-2. **Trial Sign-Up (`/organization/signup`)**: Dark-split registration form collecting name, email, password, industry, mobile number, state, and terms acceptance.
-3. **Email Verification (`/organization/verify-email`)**: 6-digit OTP verification with resend cooldown.
-4. **Business Profile Setup (`/organization/setup`)**: Retail/Restaurant vertical selector, business details, country/state, GSTIN, address, currency, timezone, inventory start date, and tenant provisioning stages.
-5. **Tenant Organizations (`/organizations`)**: Displays provisioned tenant ID, trial status, and clickable **Dashboard URL** (`Go to Organization` linking into `retovix-web`).
-6. **Sign in (`/organization/login`)**, forgot and reset password. While the session is valid, the header shows a profile icon instead of the sign-in links.
-7. **Plan and billing (`/organization/billing/:organizationId`)**: Current plan, trial end, and plan changes. No online payment yet.
-
-These pages need the API (`retovix-api`, port 3000) running.
+- **Landing & Pricing (`/`, `/pricing`)**: Monthly/Yearly toggle in INR (`₹`) across `FREE`, `STANDARD`, `PROFESSIONAL` (*Most Popular*), and `PREMIUM` tiers.
+- **Sign-up, sign-in and everything after** are in `retovix-web`. The links are in `src/config/app-links.ts`; old `/organization/...` addresses redirect there.
+- **Profile icon**: shown in the header while the person is signed in. It asks the API (`retovix-api`, port 3000).
 
 ---
 
@@ -58,7 +52,7 @@ Default local dev port is `3600` (`http://localhost:3600`), linking to `retovix-
 
 | Project | Role | Repository |
 | :--- | :--- | :--- |
-| **Retovix Public Site** | SaaS landing, pricing, trial signup, business setup & tenant launcher | [Niralyx/retovix-public-site](https://github.com/Niralyx/retovix-public-site) |
+| **Retovix Public Site** | SaaS landing and pricing | [Niralyx/retovix-public-site](https://github.com/Niralyx/retovix-public-site) |
 | **Retovix Web** | Multi-tenant shop, POS, inventory, purchasing & branch application | [Niralyx/retovix-web](https://github.com/Niralyx/retovix-web) |
 | **Retovix Admin** | Platform Owner Console for tenant lifecycle, reports & operations | [Niralyx/retovix-admin](https://github.com/Niralyx/retovix-admin) |
 | **Retovix API & Worker** | NestJS + Mongoose multi-tenant backend & MongoDB job worker | [Niralyx/retovix-api](https://github.com/Niralyx/retovix-api) |

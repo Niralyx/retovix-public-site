@@ -1,20 +1,18 @@
 import { Building2, LogOut, Plus } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
-import { ROUTES } from '@/config/routes';
-import { useAuth } from '@/features/auth';
-import { initialsOf } from '../utils/format';
+import { APP_LINKS } from '@/config/app-links';
+import { useAuth } from '../hooks/auth-context';
+
+const initialsOf = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? '').join('') || 'U';
 
 /** Profile icon of the signed-in person. Shows nothing for others. */
 export function AccountMenu() {
   const { user, signOut } = useAuth();
-  const navigate = useNavigate();
   if (!user) return null;
 
   const leave = async () => {
-    // First to an open page, or the guard would ask to sign in again.
-    await navigate(ROUTES.home);
     try {
       await signOut();
     } catch {
@@ -32,8 +30,8 @@ export function AccountMenu() {
         </div>
       }
       items={[
-        { label: 'My organizations', icon: Building2, href: ROUTES.organizations, onSelect: () => void navigate(ROUTES.organizations) },
-        { label: 'New organization', icon: Plus, href: ROUTES.setupBusiness, onSelect: () => void navigate(ROUTES.setupBusiness) },
+        { label: 'My organizations', icon: Building2, href: APP_LINKS.organizations },
+        { label: 'New organization', icon: Plus, href: APP_LINKS.newOrganization },
         { kind: 'separator' },
         { label: 'Sign out', icon: LogOut, onSelect: () => void leave() },
       ]}

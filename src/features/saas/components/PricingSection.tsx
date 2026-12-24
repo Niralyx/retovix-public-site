@@ -1,25 +1,19 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
-import { ROUTES } from '@/config/routes';
+import { signupLink } from '@/config/app-links';
 import { cn } from '@/lib/cn';
-import { PRICING_TIERS, type BillingCycle, type PlanCode } from '../data/plans';
+import { PRICING_TIERS, type BillingCycle } from '../data/plans';
 
 function formatInr(amount: number) {
   return `₹${amount.toLocaleString('en-IN')}`;
 }
 
 export function PricingSection({ showHeader = true }: { showHeader?: boolean }) {
-  const navigate = useNavigate();
   const [billing, setBilling] = useState<BillingCycle>('yearly');
   const yearly = billing === 'yearly';
-
-  const pickPlan = (plan: PlanCode) => {
-    void navigate(`${ROUTES.signup}?plan=${plan}&billing=${billing}`);
-  };
 
   return (
     <section id="pricing" className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
@@ -87,14 +81,14 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
                 </p>
 
                 <div className="mt-4">
-                  <Button
-                    type="button"
-                    fullWidth
-                    variant={popular ? 'primary' : 'outline'}
-                    onClick={() => pickPlan(tier.code)}
-                  >
-                    {tier.ctaLabel}
-                  </Button>
+                  <a href={signupLink(tier.code, billing)}>
+                    <Button
+                      fullWidth
+                      variant={popular ? 'primary' : 'outline'}
+                    >
+                      {tier.ctaLabel}
+                    </Button>
+                  </a>
                 </div>
 
                 <p className="mt-4 min-h-10 text-sm font-medium text-foreground">{tier.tagline}</p>

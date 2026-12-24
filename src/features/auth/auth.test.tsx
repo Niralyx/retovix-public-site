@@ -1,102 +1,74 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { appRoutes } from '@/app/router/app.routes';
+// The route loads this page on demand, which takes longer the first time than the tests wait.
+import '@/features/saas/pages/PricingPage';
 import { session } from '@/services/session';
-import { AuthProvider, CanAccess, GuestRoute, PermissionRoute, ProtectedRoute, useAuth } from './index';
-import { authService } from './services/auth.service';
-import { safePath } from './utils/safe-path';
+import { AuthProvider } from './index';
 
-vi.mock('./services/auth.service', () => ({
-  authService: { restore: vi.fn(), signIn: vi.fn(), signOut: vi.fn() },
-}));
-const service = vi.mocked(authService);
-const viewer = { id: '1', name: 'Asha', email: 'a@b.co', role: 'viewer' };
-beforeEach(() => vi.resetAllMocks());
+const APP = 'http://localhost:5173';
+let signedIn: boolean;
+let calls: string[];
 
-function Login() {
-  const { signIn } = useAuth();
-  return <button onClick={() => void signIn({ email: 'a', password: 'b' })}>Sign in</button>;
+beforeEach(() => {
+  signedIn = true;
+  calls = [];
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    const path = new URL(url).pathname.replace('/api/organization', '');
+    calls.push(path);
+    if (path === '/auth/logout') signedIn = false;
+    else if (!signedIn) return new Response(JSON.stringify({ success: false, code: 'UNAUTHENTICATED', message: 'Sign in.' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    const data = path === '/account' ? { name: 'Asha Kumar', email: 'asha@example.com' } : { accessToken: 'token' };
+    return new Response(JSON.stringify({ success: true, message: 'OK', data }), { headers: { 'Content-Type': 'application/json' } });
+  }));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  session.end();
+  vi.unstubAllGlobals();
+});
+
+function start() {
+  const router = createMemoryRouter(appRoutes, { initialEntries: ['/pricing'] });
+  render(<AuthProvider><RouterProvider router={router} /></AuthProvider>);
 }
-function Home() {
-  const { user, signOut } = useAuth();
-  return (
-    <>
-      <p>Hello {user?.name}</p>
-      <CanAccess permission="users.delete">Delete</CanAccess>
-      <button onClick={() => void signOut().catch(() => {})}>Sign out</button>
-    </>
-  );
-}
-function start(path: string) {
-  const client = new QueryClient();
-  client.setQueryData(['secret'], 1);
-  render(
-    <QueryClientProvider client={client}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route element={<GuestRoute />}>
-              <Route path="/login" element={<Login />} />
-            </Route>
-            <Route element={<ProtectedRoute loader={<p>Loading</p>} />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/reports" element={<p>Reports</p>} />
-              <Route element={<PermissionRoute permission="settings.manage" />}>
-                <Route path="/settings" element={<p>Settings</p>} />
-              </Route>
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </AuthProvider>
-    </QueryClientProvider>,
-  );
-  return client;
-}
+const icon = () => screen.queryByRole('button', { name: 'Account of Asha Kumar' });
 
-it('waits for restore, then shows the page', async () => {
-  service.restore.mockResolvedValue(viewer);
-  start('/');
-  expect(screen.getByText('Loading')).toBeVisible();
-  expect(await screen.findByText('Hello Asha')).toBeVisible();
-  expect(screen.queryByText('Delete')).toBeNull();
+it('shows the profile icon while the session is valid, with links into the app', async () => {
+  start();
+  await waitFor(() => expect(icon()).toBeVisible());
+  expect(screen.queryByText('Sign Up Now')).toBeNull();
+  await userEvent.click(icon()!);
+  expect(await screen.findByText('asha@example.com')).toBeVisible();
+  expect(screen.getByRole('menuitem', { name: 'My organizations' })).toHaveAttribute('href', `${APP}/organizations`);
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
+  await waitFor(() => expect(icon()).toBeNull());
+  expect(calls).toContain('/auth/logout');
+  expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toHaveAttribute('href', `${APP}/organization/login`);
 });
 
-it('returns to the requested page after login', async () => {
-  service.restore.mockResolvedValue(null);
-  service.signIn.mockResolvedValue(viewer);
-  start('/reports');
-  await userEvent.click(await screen.findByText('Sign in'));
-  expect(await screen.findByText('Reports')).toBeVisible();
+it('links sign-in and every plan to the app when nobody is signed in', async () => {
+  signedIn = false;
+  start();
+  expect((await screen.findAllByRole('link', { name: 'Sign in' }))[0]).toHaveAttribute('href', `${APP}/organization/login`);
+  const hrefs = screen.getAllByRole('link', { name: /START FREE TRIAL|GET STARTED/ }).map((link) => link.getAttribute('href'));
+  expect(hrefs).toEqual(['free', 'standard', 'professional', 'premium'].map((plan) => `${APP}/organization/signup?plan=${plan}&billing=yearly`));
 });
 
-it('blocks a page without permission', async () => {
-  service.restore.mockResolvedValue(viewer);
-  start('/settings');
-  expect(await screen.findByRole('alert')).toHaveTextContent('permission');
-});
-
-it('offers retry instead of sign out when the server is unreachable', async () => {
-  service.restore.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(viewer);
-  start('/');
-  await userEvent.click(await screen.findByText('Try again'));
-  expect(await screen.findByText('Hello Asha')).toBeVisible();
-});
-
-it('signs out and clears cached data even if the server fails', async () => {
-  service.restore.mockResolvedValue(viewer);
-  service.signOut.mockRejectedValue(new Error('offline'));
-  const client = start('/');
-  await userEvent.click(await screen.findByText('Sign out'));
-  expect(await screen.findByText('Sign in')).toBeVisible();
-  expect(client.getQueryData(['secret'])).toBeUndefined();
-  expect(session.getToken()).toBeNull();
-});
-
-it.each([
-  ['/a?b=1#c', '/a?b=1#c'], ['//evil.test', '/'], ['/\\evil.test', '/'], ['https://evil.test', '/'],
-  ['/..//evil.test', '/'], ['javascript:alert(1)', '/'], [undefined, '/'],
-])('safePath(%s) is %s', (input, output) => {
-  expect(safePath(input)).toBe(output);
+it('notices signing out and in inside the app when this tab is opened again', async () => {
+  start();
+  await waitFor(() => expect(icon()).toBeVisible());
+  const later = (ms: number) => vi.spyOn(Date, 'now').mockReturnValue(new Date().getTime() + ms);
+  const comeBack = () => act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+  signedIn = false;
+  later(10_000);
+  await comeBack();
+  await waitFor(() => expect(icon()).toBeNull());
+  signedIn = true;
+  later(60_000);
+  await comeBack();
+  await waitFor(() => expect(icon()).toBeVisible());
+  vi.restoreAllMocks();
 });

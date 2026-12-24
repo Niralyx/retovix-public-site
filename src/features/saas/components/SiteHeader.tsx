@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
+import { APP_LINKS } from '@/config/app-links';
 import { ROUTES } from '@/config/routes';
-import { useAuth } from '@/features/auth';
-import { AccountMenu } from '@/features/organization/components/AccountMenu';
+import { AccountMenu, useAuth } from '@/features/auth';
 import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
@@ -59,12 +59,12 @@ export function SiteHeader() {
             <AccountMenu />
           ) : (
             <div className="hidden items-center gap-3 md:flex">
-              <Link to={ROUTES.login} className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+              <a href={APP_LINKS.login} className="text-sm font-medium text-foreground transition-colors hover:text-primary">
                 Sign in
-              </Link>
-              <Link to={ROUTES.signup}>
+              </a>
+              <a href={APP_LINKS.signup}>
                 <Button size="sm">Sign Up Now</Button>
-              </Link>
+              </a>
             </div>
           )}
         </div>
@@ -97,16 +97,16 @@ export function SiteHeader() {
             ))}
             {!signedIn && status !== 'loading' && (
               <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
-                <Link
-                  to={ROUTES.login}
+                <a
+                  href={APP_LINKS.login}
                   onClick={() => setOpen(false)}
                   className="inline-flex h-control items-center justify-center rounded-md border border-control-line bg-surface px-4 text-sm font-medium text-foreground"
                 >
                   Sign in
-                </Link>
-                <Link to={ROUTES.signup} onClick={() => setOpen(false)}>
+                </a>
+                <a href={APP_LINKS.signup} onClick={() => setOpen(false)}>
                   <Button fullWidth>Sign Up Now</Button>
-                </Link>
+                </a>
               </div>
             )}
           </nav>

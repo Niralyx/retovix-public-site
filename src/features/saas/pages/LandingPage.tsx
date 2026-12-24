@@ -1,10 +1,8 @@
 import { ArrowRight, Check, Layers, Play, ShieldCheck, Sparkles, Store, UtensilsCrossed, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { env } from '@/config/env';
-import { ROUTES } from '@/config/routes';
+import { APP_LINKS, signupLink } from '@/config/app-links';
 import { AnimatedStat } from '../components/AnimatedStat';
 import { InteractiveWorkflowShowcase } from '../components/InteractiveWorkflowShowcase';
 import { PricingSection } from '../components/PricingSection';
@@ -82,11 +80,11 @@ export function LandingPage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`}>
+                <a href={signupLink('professional', 'yearly')}>
                   <Button size="lg" rightIcon={ArrowRight} className="px-7 font-semibold uppercase tracking-wide">
                     Access Retovix POS
                   </Button>
-                </Link>
+                </a>
                 <Button
                   type="button"
                   size="lg"
@@ -173,9 +171,9 @@ export function LandingPage() {
                   </ul>
                 </div>
                 <div className="border-t border-line bg-surface px-6 py-3.5">
-                  <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                  <a href={signupLink('professional', 'yearly')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
                     Start retail trial <ArrowRight aria-hidden className="size-3.5" />
-                  </Link>
+                  </a>
                 </div>
               </article>
             </ScrollReveal>
@@ -206,9 +204,9 @@ export function LandingPage() {
                   </ul>
                 </div>
                 <div className="border-t border-line bg-surface px-6 py-3.5">
-                  <Link to={`${ROUTES.signup}?plan=standard&billing=yearly`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                  <a href={signupLink('standard', 'yearly')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
                     Start cafe &amp; QSR trial <ArrowRight aria-hidden className="size-3.5" />
-                  </Link>
+                  </a>
                 </div>
               </article>
             </ScrollReveal>
@@ -280,9 +278,9 @@ export function LandingPage() {
                   Choose a plan, verify your email OTP, fill out your Business Profile, and receive your organization dashboard URL.
                 </p>
                 <div className="mt-4">
-                  <Link to={`${ROUTES.signup}?plan=professional&billing=yearly`} onClick={() => setDemoOpen(false)}>
+                  <a href={signupLink('professional', 'yearly')} onClick={() => setDemoOpen(false)}>
                     <Button size="sm" rightIcon={ArrowRight}>Try onboarding flow</Button>
-                  </Link>
+                  </a>
                 </div>
               </div>
 
@@ -293,7 +291,7 @@ export function LandingPage() {
                   Already have a workspace? Sign in straight to the Retovix POS web application.
                 </p>
                 <div className="mt-4">
-                  <a href={`${env.appUrl}/login`}>
+                  <a href={APP_LINKS.login}>
                     <Button size="sm" variant="outline" rightIcon={ArrowRight}>Go to Sign in</Button>
                   </a>
                 </div>
