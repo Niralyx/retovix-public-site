@@ -7,6 +7,8 @@ import { performanceBuild } from './vite.performance.ts';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  server: { port: 3600, strictPort: true },
+  preview: { port: 3600, strictPort: true },
   build: performanceBuild,
   test: {
     environment: 'jsdom',

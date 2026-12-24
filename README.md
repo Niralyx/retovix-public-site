@@ -37,11 +37,11 @@ cp .env.example .env
 npm run dev
 ```
 
-Default local dev port is `4000` (`http://localhost:4000`), linking to `retovix-web` at `VITE_APP_URL` (`http://localhost:5173`).
+Default local dev port is `3600` (`http://localhost:3600`), linking to `retovix-web` at `VITE_APP_URL` (`http://localhost:5173`).
 
 | Script | Purpose |
 | :--- | :--- |
-| `npm run dev` | Start Vite dev server on port `4000` |
+| `npm run dev` | Start Vite dev server on port `3600` |
 | `npm run verify` | Run types, lint, tests, build, and code scan |
 | `npm run typecheck` | Run TypeScript type checker (`tsc --noEmit`) |
 | `npm run lint` | Run ESLint with React Hooks & JSX a11y rules |
