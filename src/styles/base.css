@@ -53,17 +53,6 @@
     will-change: transform;
   }
 
-  .animate-marquee {
-    display: flex;
-    width: max-content;
-    animation: marquee 28s linear infinite;
-    will-change: transform;
-  }
-
-  .animate-marquee:hover {
-    animation-play-state: paused;
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

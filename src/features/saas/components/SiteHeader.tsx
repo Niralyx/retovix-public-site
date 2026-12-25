@@ -1,4 +1,4 @@
-import { Menu, Phone, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
@@ -10,10 +10,9 @@ import { cn } from '@/lib/cn';
 
 const NAV_LINKS = [
   { label: 'Retail', to: '/#retail' },
-  { label: 'Restaurants', to: '/#restaurants' },
+  { label: 'Bakeries and cafes', to: '/#restaurants' },
   { label: 'Features', to: '/#features' },
   { label: 'Pricing', to: ROUTES.pricing },
-  { label: 'Solutions', to: '/#solutions' },
 ];
 
 export function SiteHeader() {
@@ -30,10 +29,6 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
-            <Phone aria-hidden className="size-3.5 text-foreground" />
-            Toll free - 1800 102 9944
-          </span>
           {NAV_LINKS.map((item) => {
             const active = pathname === item.to;
             return (

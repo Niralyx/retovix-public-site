@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div>
           <AppLogo inverted />
           <p className="mt-3 max-w-sm text-xs leading-relaxed text-surface/70">
-            Multi-branch cloud POS built for retail, grocery, bakery, electronics, fashion, and hospitality businesses.
+            Billing, stock and reports for shops, bakeries and cafes.
           </p>
         </div>
         <div className="flex flex-wrap gap-6 text-sm text-surface/80">
@@ -23,7 +23,6 @@ export function SiteFooter() {
       <div className="border-t border-surface/15">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-surface/60 sm:px-6">
           <span>&copy; {new Date().getFullYear()} Retovix POS. All rights reserved.</span>
-          <span>Data region: India (IN)</span>
         </div>
       </div>
     </footer>

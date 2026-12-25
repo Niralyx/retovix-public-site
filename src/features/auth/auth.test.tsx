@@ -53,7 +53,7 @@ it('links sign-in and every plan to the app when nobody is signed in', async () 
   signedIn = false;
   start();
   expect((await screen.findAllByRole('link', { name: 'Sign in' }))[0]).toHaveAttribute('href', `${APP}/organization/login`);
-  const hrefs = screen.getAllByRole('link', { name: /START FREE TRIAL|GET STARTED/ }).map((link) => link.getAttribute('href'));
+  const hrefs = screen.getAllByRole('link', { name: /^(Start Free Trial|Get Started)$/ }).map((link) => link.getAttribute('href'));
   expect(hrefs).toEqual(['free', 'standard', 'professional', 'premium'].map((plan) => `${APP}/organization/signup?plan=${plan}&billing=yearly`));
 });
 

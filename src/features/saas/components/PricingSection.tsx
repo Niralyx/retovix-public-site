@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/fields';
 import { signupLink } from '@/config/app-links';
 import { cn } from '@/lib/cn';
-import { PRICING_TIERS, type BillingCycle } from '../data/plans';
+import { INCLUDED, PRICING_TIERS, type BillingCycle } from '../data/plans';
 
 function formatInr(amount: number) {
   return `₹${amount.toLocaleString('en-IN')}`;
@@ -20,10 +20,10 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
       {showHeader && (
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Simple plans built to scale with every branch
+            Plans and pricing
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base">
-            Start with a 15-day free trial on any plan — Free, Standard, Professional, or Premium. No credit card needed.
+            The paid plans are free for 15 days. No credit card needed.
           </p>
         </div>
       )}
@@ -45,77 +45,38 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
             onChange={(checked) => setBilling(checked ? 'yearly' : 'monthly')}
           />
           <span className={cn('text-sm font-medium', yearly ? 'text-foreground' : 'text-muted')}>Yearly</span>
-          <Badge variant="primary" size="sm">Save up to 20%</Badge>
+          <Badge variant="primary" size="sm">Save up to 19%</Badge>
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto pt-4 pb-2">
+      <div className="mt-6 overflow-x-auto pb-2">
         <div className="grid grid-cols-1 gap-4 sm:min-w-[960px] sm:grid-cols-4 lg:gap-5">
         {PRICING_TIERS.map((tier) => {
           const price = yearly ? tier.yearlyPrice : tier.monthlyPrice;
-          const popular = Boolean(tier.popular);
 
           return (
             <article
               key={tier.code}
-              className={cn(
-                'relative flex flex-col rounded-md bg-surface p-5 lg:p-6',
-                popular ? 'border-2 border-foreground' : 'border border-line',
-              )}
+              className="flex flex-col rounded-md border border-line bg-surface p-5 lg:p-6"
             >
-              {popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-md bg-foreground px-3.5 py-1 text-xs font-semibold text-surface">
-                  Most Popular
-                </div>
-              )}
-
               <div className="text-center">
                 <p className="text-sm font-semibold tracking-wider text-foreground uppercase">{tier.name}</p>
                 <p className="mt-4 text-4xl font-bold tracking-tight text-foreground">{formatInr(price)}</p>
                 <p className="mt-1 min-h-8 text-xs text-muted">
                   {price === 0
-                    ? '/location/month free forever'
+                    ? 'per location and month'
                     : yearly
-                      ? '/location/month billed annually'
-                      : '/location/month billed monthly'}
+                      ? 'per location and month, billed yearly'
+                      : 'per location and month, billed monthly'}
                 </p>
 
                 <div className="mt-4">
                   <a href={signupLink(tier.code, billing)}>
-                    <Button
-                      fullWidth
-                      variant={popular ? 'primary' : 'outline'}
-                    >
-                      {tier.ctaLabel}
+                    <Button fullWidth variant={price === 0 ? 'outline' : 'primary'}>
+                      {price === 0 ? 'Get Started' : 'Start Free Trial'}
                     </Button>
                   </a>
                 </div>
-
-                <p className="mt-4 min-h-10 text-sm font-medium text-foreground">{tier.tagline}</p>
-              </div>
-
-              <div className="mt-4 flex items-center gap-2 border-y border-line py-3 text-sm font-medium text-foreground">
-                <Check aria-hidden className="size-4 shrink-0 text-primary" />
-                <span>{tier.volumeLine}</span>
-              </div>
-
-              <div className="mt-4 flex-1">
-                <p className="text-sm font-semibold text-foreground">{tier.inheritsLabel}</p>
-                <ul className="mt-3 space-y-2.5 text-sm text-muted">
-                  {tier.features.map((feat) => (
-                    <li key={feat.text} className="flex items-start gap-2">
-                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
-                      <span className="leading-snug text-foreground/90">
-                        {feat.text}
-                        {feat.badge && (
-                          <span className="ms-1.5 inline-block rounded-md bg-primary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                            {feat.badge}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </article>
           );
@@ -123,8 +84,15 @@ export function PricingSection({ showHeader = true }: { showHeader?: boolean }) 
       </div>
       </div>
 
-      <p className="mt-8 text-center text-xs text-muted">
-        * Local taxes (VAT, GST, etc.) will be charged in addition to the prices mentioned.
+      <div className="mt-8 rounded-md border border-line bg-surface p-5 sm:p-6">
+        <h3 className="text-base font-semibold text-foreground">Every plan includes</h3>
+        <ul className="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {INCLUDED.map((text) => <li key={text} className="flex items-start gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{text}</li>)}
+        </ul>
+      </div>
+
+      <p className="mt-6 text-center text-xs text-muted">
+        GST is added to these prices.
       </p>
     </section>
   );
