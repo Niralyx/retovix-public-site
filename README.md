@@ -45,6 +45,7 @@ Default local dev port is `3600` (`http://localhost:3600`), linking to `retovix-
 | `npm run lint` | Run ESLint with React Hooks & JSX a11y rules |
 | `npm test` | Run Vitest + Testing Library test suite |
 | `npm run build` | Build production bundle (`tsc --noEmit && vite build`) |
+| `npm run build:live` | The same for the live site. Stops when an address is missing. Used by Cloudflare Pages |
 
 ---
 
