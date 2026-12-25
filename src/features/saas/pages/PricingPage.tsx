@@ -4,11 +4,10 @@ import { SiteHeader } from '../components/SiteHeader';
 
 export function PricingPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-page text-foreground">
+    <div className="flex min-h-dvh flex-col bg-surface text-foreground">
+      <title>Plans and pricing · Retovix POS</title>
       <SiteHeader />
-      <main className="flex-1">
-        <PricingSection />
-      </main>
+      <main className="flex-1"><PricingSection page /></main>
       <SiteFooter />
     </div>
   );

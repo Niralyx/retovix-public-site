@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { PricingSection } from './components/PricingSection';
+import { TryCounter } from './components/TryCounter';
 import { WorkflowShowcase } from './components/WorkflowShowcase';
 import { INCLUDED } from './data/plans';
 
@@ -22,4 +23,15 @@ it('switches between the parts of the product', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Registers' }));
   expect(screen.getByRole('heading', { name: 'Every drawer closes with counted cash' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Billing' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('writes a bill from the items that are tapped', async () => {
+  render(<TryCounter />);
+  expect(screen.getByRole('status')).toHaveTextContent('₹370.00');
+  await userEvent.click(screen.getByRole('button', { name: /^Notebook/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'One Filter Coffee 250 g less' }));
+  expect(screen.getByRole('status')).toHaveTextContent('₹185.00');
+  expect(screen.getByText('₹6.19')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Next customer' }));
+  expect(screen.getByText('Tap an item to start a bill.')).toBeVisible();
 });

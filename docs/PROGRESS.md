@@ -6,3 +6,4 @@
 - [~] 2. Form fields and forms
 - [~] 3. Hooks, utils and helpers
 - [~] 4. API client and login state
+- [~] 5. New look: start page with a counter to try, plans, header and footer

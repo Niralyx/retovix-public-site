@@ -1,12 +1,7 @@
 @layer base {
   html {
-    font-size: 15.5px;
-  }
-
-  @media (min-width: 768px) {
-    html {
-      font-size: 16px;
-    }
+    font-size: 16px;
+    scroll-behavior: smooth;
   }
 
   @media (min-width: 1440px) {
@@ -19,14 +14,6 @@
     background: var(--color-page);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-  }
-
-  h1, h2, h3 {
-    font-family: var(--font-display);
-  }
-
-  html {
-    scroll-behavior: smooth;
   }
 
   button:not(:disabled) {
@@ -48,12 +35,11 @@
     transition: background-color 999999s ease-out 0s, color 999999s ease-out 0s;
   }
 
-  .animate-kenburns {
-    animation: kenburns 22s ease-in-out infinite;
-    will-change: transform;
-  }
-
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
@@ -61,4 +47,10 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The torn lower edge of a bill. */
+@utility receipt-edge {
+  padding-bottom: 6px;
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / 12px 100%;
 }

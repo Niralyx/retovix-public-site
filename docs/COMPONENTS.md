@@ -5,9 +5,11 @@ Props: `node scripts/index-components.mjs DataTable` prints them from the code.
 
 ## Components
 
+- `@/components/layout/backdrop` PrintedCard, ShopBackdrop
 - `@/components/layout/logo` AppLogo
+- `@/components/shared/receipt` Slip, SlipPart, SlipRow, SlipHead
 - `@/components/ui/badge` Badge
-- `@/components/ui/button` Button, IconButton
+- `@/components/ui/button` Button, IconButton, ButtonLink
 - `@/components/ui/dropdown-menu` DropdownMenu
 - `@/components/ui/fields` Switch
 - `@/components/ui/loader` PageLoader, SectionLoader, LoadingOverlay, TopProgressBar, Progress, Spinner

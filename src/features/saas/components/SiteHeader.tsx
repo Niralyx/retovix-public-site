@@ -2,7 +2,7 @@ import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AppLogo } from '@/components/layout/logo';
-import { Button } from '@/components/ui/button';
+import { Button, ButtonLink } from '@/components/ui/button';
 import { APP_LINKS } from '@/config/app-links';
 import { ROUTES } from '@/config/routes';
 import { AccountMenu, useAuth } from '@/features/auth';
@@ -22,7 +22,7 @@ export function SiteHeader() {
   const signedIn = status === 'signedIn';
 
   return (
-    <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-(--z-sticky) border-b border-line bg-surface">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to={ROUTES.home} className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           <AppLogo />
@@ -36,8 +36,8 @@ export function SiteHeader() {
                 key={item.label}
                 to={item.to}
                 className={cn(
-                  'text-sm font-medium transition-colors',
-                  active ? 'text-primary' : 'text-foreground/80 hover:text-primary',
+                  'rounded-md font-medium underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus',
+                  active && 'underline decoration-primary decoration-2',
                 )}
               >
                 {item.label}
@@ -54,12 +54,10 @@ export function SiteHeader() {
             <AccountMenu />
           ) : (
             <div className="hidden items-center gap-3 md:flex">
-              <a href={APP_LINKS.login} className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+              <a href={APP_LINKS.login} className="rounded-md px-2 font-medium underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
                 Sign in
               </a>
-              <a href={APP_LINKS.signup}>
-                <Button size="sm">Sign Up Now</Button>
-              </a>
+              <ButtonLink to={APP_LINKS.signup}>Sign Up Now</ButtonLink>
             </div>
           )}
         </div>
@@ -85,23 +83,15 @@ export function SiteHeader() {
                 key={item.label}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-subtle"
+                className="rounded-md px-3 py-2.5 font-medium hover:bg-subtle focus-visible:outline-2 focus-visible:outline-focus"
               >
                 {item.label}
               </Link>
             ))}
             {!signedIn && status !== 'loading' && (
               <div className="mt-2 flex flex-col gap-2 border-t border-line pt-3">
-                <a
-                  href={APP_LINKS.login}
-                  onClick={() => setOpen(false)}
-                  className="inline-flex h-control items-center justify-center rounded-md border border-control-line bg-surface px-4 text-sm font-medium text-foreground"
-                >
-                  Sign in
-                </a>
-                <a href={APP_LINKS.signup} onClick={() => setOpen(false)}>
-                  <Button fullWidth>Sign Up Now</Button>
-                </a>
+                <ButtonLink look="outline" to={APP_LINKS.login} onClick={() => setOpen(false)}>Sign in</ButtonLink>
+                <ButtonLink to={APP_LINKS.signup} onClick={() => setOpen(false)}>Sign Up Now</ButtonLink>
               </div>
             )}
           </nav>

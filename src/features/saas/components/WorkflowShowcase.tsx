@@ -1,6 +1,7 @@
 import { BarChart3, Boxes, Check, MonitorCheck, Receipt } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Slip, SlipPart, SlipRow } from '@/components/shared/receipt';
+import { cn } from '@/lib/cn';
 
 interface Workflow {
   id: string;
@@ -39,32 +40,37 @@ const WORKFLOWS: Workflow[] = [
   },
 ];
 
+/** The parts of the app, and beside them what one of them writes down. */
 export function WorkflowShowcase() {
   const [chosen, setChosen] = useState('billing');
   const active = WORKFLOWS.find(({ id }) => id === chosen) ?? (WORKFLOWS[0] as Workflow);
   return (
-    <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-14 sm:px-6">
-      <h2 className="mx-auto max-w-2xl text-center text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">What you can do from the first day</h2>
-      <div className="mt-8 flex flex-wrap justify-center gap-2">
-        {WORKFLOWS.map(({ id, label, icon }) => (
-          <Button key={id} type="button" variant={id === active.id ? 'primary' : 'outline'} aria-pressed={id === active.id} leftIcon={icon} onClick={() => setChosen(id)}>{label}</Button>
-        ))}
-      </div>
-      <div className="mt-6 grid grid-cols-1 gap-6 rounded-md border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <h3 className="text-xl font-bold text-foreground sm:text-2xl">{active.headline}</h3>
-          <p className="mt-3 text-sm leading-relaxed text-muted">{active.description}</p>
-          <ul className="mt-5 space-y-2.5 text-sm text-foreground">
-            {active.bullets.map((text) => <li key={text} className="flex items-start gap-2.5"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{text}</li>)}
+    <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-16 px-4 py-16 sm:px-6 lg:py-20">
+      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">What you can do from the first day</h2>
+      <div className="mt-8 grid overflow-hidden rounded-md border border-line bg-surface lg:grid-cols-[14rem_minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="grid grid-cols-2 content-start gap-1 border-b border-line p-2 lg:grid-cols-1 lg:border-e lg:border-b-0">
+          {WORKFLOWS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id} type="button" aria-pressed={id === active.id} onClick={() => setChosen(id)}
+              className={cn('flex min-h-12 items-center gap-3 rounded-md px-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-focus', id === active.id ? 'bg-foreground font-semibold text-surface' : 'hover:bg-subtle')}
+            >
+              <Icon aria-hidden className="size-5 shrink-0" />{label}
+            </button>
+          ))}
+        </div>
+        <div className="p-6 lg:min-h-80 lg:p-8">
+          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{active.headline}</h3>
+          <p className="mt-2 text-muted">{active.description}</p>
+          <ul className="mt-5 flex flex-col gap-2.5">
+            {active.bullets.map((text) => <li key={text} className="flex items-start gap-3"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />{text}</li>)}
           </ul>
         </div>
-        <div className="rounded-md border border-line bg-page p-5 lg:col-span-5">
-          <p className="border-b border-line pb-3 text-sm font-semibold">Example</p>
-          <dl className="mt-4 space-y-2.5">
-            {active.example.map(({ label, value }) => (
-              <div key={label} className="flex items-center justify-between gap-3 rounded-md border border-line bg-surface px-3.5 py-2.5 text-xs"><dt className="font-medium">{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></div>
-            ))}
-          </dl>
+        <div className="bg-counter p-6 lg:p-8">
+          <Slip>
+            <p className="text-xs text-muted">Example</p>
+            <p className="text-base font-semibold">{active.label}</p>
+            <SlipPart>{active.example.map(({ label, value }) => <SlipRow key={label} name={label} value={value} />)}</SlipPart>
+          </Slip>
         </div>
       </div>
     </section>

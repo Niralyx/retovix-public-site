@@ -14,4 +14,5 @@ export const appRoutes: RouteObject[] = [
   { path: ROUTES.pricing, lazy: async () => ({ Component: (await import('@/features/saas/pages/PricingPage')).PricingPage }) },
   { path: '/organization/*', loader: toApp },
   { path: '/organizations', loader: toApp },
+  { path: '*', lazy: async () => ({ Component: (await import('@/features/saas/pages/NotFoundPage')).NotFoundPage }) },
 ];

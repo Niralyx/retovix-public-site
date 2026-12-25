@@ -1,177 +1,104 @@
-import { ArrowRight, Check, Layers, Store, UtensilsCrossed } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ShopBackdrop } from '@/components/layout/backdrop';
+import { ButtonLink } from '@/components/ui/button';
 import { signupLink } from '@/config/app-links';
 import { ROUTES } from '@/config/routes';
+import { cn } from '@/lib/cn';
 import { PricingSection } from '../components/PricingSection';
-import { ScrollReveal } from '../components/ScrollReveal';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
+import { TryCounter } from '../components/TryCounter';
 import { WorkflowShowcase } from '../components/WorkflowShowcase';
 
-const JOURNEY_STEPS = [
-  { step: '1', title: 'Sign up', desc: 'Choose a plan. The paid ones are free for 15 days, and no credit card is needed.' },
-  { step: '2', title: 'Confirm your email', desc: 'Enter the 6-digit code that we send to your address.' },
-  { step: '3', title: 'Set up your business', desc: 'Enter its name, type, state and GSTIN. It gets a private database.' },
-  { step: '4', title: 'Add items and bill', desc: 'A checklist leads you through items, stock, registers and your team.' },
+const STEPS = [
+  { title: 'Sign up', text: 'Choose a plan. The paid ones are free for 15 days, and no credit card is needed.' },
+  { title: 'Confirm your email', text: 'Enter the 6-digit code that we send to your address.' },
+  { title: 'Set up your business', text: 'Enter its name, type, state and GSTIN. It gets a private database.' },
+  { title: 'Add items and bill', text: 'A checklist leads you through items, stock, registers and your team.' },
 ];
+
+interface TradeProps {
+  id?: string;
+  title: string;
+  image: string;
+  alt: string;
+  points: string[];
+  /** The picture at the end of the row. */
+  turned?: boolean;
+  children: ReactNode;
+}
+
+const Trade = ({ id, title, image, alt, points, turned, children }: TradeProps) => (
+  <article id={id} className="grid scroll-mt-16 items-center gap-6 md:grid-cols-2 md:gap-12">
+    <img src={image} alt={alt} loading="lazy" className={cn('aspect-[3/2] w-full rounded-md bg-subtle object-cover', turned && 'md:order-last')} />
+    <div>
+      <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h2>
+      <p className="mt-3 text-muted">{children}</p>
+      <ul className="mt-5 divide-y divide-dashed divide-line border-y border-dashed border-line">
+        {points.map((text) => <li key={text} className="flex items-start gap-3 py-2.5"><Check aria-hidden className="mt-1 size-4 shrink-0 text-primary" />{text}</li>)}
+      </ul>
+    </div>
+  </article>
+);
 
 export function LandingPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-page text-foreground">
+      <title>Retovix POS: billing and stock for your shop</title>
       <SiteHeader />
-
-      <main className="overflow-x-clip flex-1">
-        {/* Hero section inspired by modern dark-backdrop retail POS storytelling */}
-        <section className="mx-auto w-full max-w-[1400px] px-3 pt-3 sm:px-6 sm:pt-4">
-          <div className="relative overflow-hidden rounded-2xl border border-line bg-foreground text-surface">
-            <img
-              src="/images/hero-pos-scene.jpg"
-              alt=""
-              className="animate-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/65 via-foreground/55 to-foreground/90"
-            />
-
-            <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 pt-20 pb-12 text-center sm:px-8 sm:pt-28 sm:pb-14">
-              <h1 className="text-4xl font-extrabold tracking-tight text-surface sm:text-5xl lg:text-[56px] lg:leading-[1.08]">
-                Does your POS give you more time with your customers?
-              </h1>
-
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-surface/90 sm:text-lg">
-                Retovix POS handles billing, stock, returns and GST invoices, so you spend less time on details and more time with your customers.
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a href={signupLink('professional', 'yearly')}>
-                  <Button size="lg" rightIcon={ArrowRight} className="px-7 font-semibold uppercase tracking-wide">
-                    Start Free Trial
-                  </Button>
-                </a>
-                <Link to={ROUTES.pricing}>
-                  <Button size="lg" variant="outline" className="border-surface/40 bg-foreground/40 text-surface hover:bg-surface/15">See Plans and Pricing</Button>
-                </Link>
+      <main className="flex-1 overflow-x-clip">
+        <section className="relative isolate overflow-hidden bg-ink text-on-ink">
+          <ShopBackdrop className="opacity-25" />
+          <div className="mx-auto grid w-full max-w-7xl items-start gap-12 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pb-24">
+            <div className="lg:pt-8">
+              <h1 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">Your shop, one bill at a time.</h1>
+              <p className="mt-5 max-w-xl text-lg text-on-ink/85">Retovix POS handles billing, stock, returns and GST invoices, so you spend less time on details and more time with your customers.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink look="accent" size="lg" to={signupLink('professional', 'yearly')}>Start Free Trial</ButtonLink>
+                <ButtonLink look="inkOutline" size="lg" to={ROUTES.pricing}>See Pricing</ButtonLink>
               </div>
+              <p className="mt-4 text-sm text-on-ink/75">Free for 15 days. No credit card needed.</p>
             </div>
-
+            <TryCounter />
           </div>
         </section>
 
-        {/* What it does */}
-        <ScrollReveal>
-          <WorkflowShowcase />
-        </ScrollReveal>
+        <WorkflowShowcase />
 
-        {/* Vertical showcases: Retail & Restaurants */}
-        <section id="retail" className="scroll-mt-16 border-y border-line bg-surface">
-          <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-14 sm:px-6 md:grid-cols-2">
-            <ScrollReveal direction="left">
-              <article className="group flex h-full flex-col justify-between overflow-hidden rounded-md border border-line bg-page">
-                <div className="aspect-[16/9] overflow-hidden border-b border-line bg-foreground">
-                  <img
-                    src="/images/retail-showroom.jpg"
-                    alt="Checkout counter of a shop with a barcode scanner"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6 sm:p-7">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex size-9 items-center justify-center rounded-md bg-primary-subtle text-primary">
-                      <Store aria-hidden className="size-5" />
-                    </div>
-                    <h2 className="text-xl font-bold text-foreground">For Retail Shops</h2>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    For grocery, supermarkets, clothing, electronics and hardware: barcode billing, sizes and colours, and goods sold by weight.
-                  </p>
-                  <ul className="mt-4 space-y-2 text-xs font-medium text-foreground">
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Items with variants, pictures and barcodes</li>
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> GST invoices with HSN codes, CGST and SGST</li>
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Returns with refund and credit note</li>
-                  </ul>
-                </div>
-                <div className="border-t border-line bg-surface px-6 py-3.5">
-                  <a href={signupLink('professional', 'yearly')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-                    Start free trial <ArrowRight aria-hidden className="size-3.5" />
-                  </a>
-                </div>
-              </article>
-            </ScrollReveal>
-
-            <ScrollReveal direction="right" delayMs={100}>
-              <article id="restaurants" className="scroll-mt-20 group flex h-full flex-col justify-between overflow-hidden rounded-md border border-line bg-page">
-                <div className="aspect-[16/9] overflow-hidden border-b border-line bg-foreground">
-                  <img
-                    src="/images/restaurant-counter.jpg"
-                    alt="Counter of a bakery and coffee shop"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6 sm:p-7">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex size-9 items-center justify-center rounded-md bg-primary-subtle text-primary">
-                      <UtensilsCrossed aria-hidden className="size-5" />
-                    </div>
-                    <h2 className="text-xl font-bold text-foreground">For Bakeries and Cafes</h2>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    Bill at the counter, keep several customers waiting without losing their items, and close each drawer with counted cash.
-                  </p>
-                  <ul className="mt-4 space-y-2 text-xs font-medium text-foreground">
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> One bill paid by cash, UPI and card together</li>
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Hold a bill and continue it later</li>
-                    <li className="flex items-center gap-2"><Check aria-hidden className="size-3.5 text-primary" /> Sales by day and best-selling items</li>
-                  </ul>
-                </div>
-                <div className="border-t border-line bg-surface px-6 py-3.5">
-                  <a href={signupLink('standard', 'yearly')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-                    Start free trial <ArrowRight aria-hidden className="size-3.5" />
-                  </a>
-                </div>
-              </article>
-            </ScrollReveal>
+        <div className="border-y border-line bg-surface">
+          <div id="retail" className="mx-auto flex w-full max-w-7xl scroll-mt-16 flex-col gap-16 px-4 py-16 sm:px-6 lg:py-20">
+            <Trade
+              title="For retail shops" image="/images/retail-showroom.jpg" alt="Checkout counter of a shop with a barcode scanner"
+              points={['Items with variants, pictures and barcodes', 'GST invoices with HSN codes, CGST and SGST', 'Returns with refund and credit note']}
+            >
+              Grocery, supermarkets, clothing, electronics and hardware: barcode billing, sizes and colours, and goods sold by weight.
+            </Trade>
+            <Trade
+              id="restaurants" turned title="For bakeries and cafes" image="/images/restaurant-counter.jpg" alt="Counter of a bakery and coffee shop"
+              points={['One bill paid by cash, UPI and card together', 'Hold a bill and continue it later', 'Sales by day and best-selling items']}
+            >
+              Bill at the counter, keep several customers waiting without losing their items, and close each drawer with counted cash.
+            </Trade>
           </div>
-        </section>
-
-        {/* 4-Step onboarding flow strip */}
-        <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-          <ScrollReveal>
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                Start in four steps
-              </h2>
-            </div>
-          </ScrollReveal>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {JOURNEY_STEPS.map((item, idx) => (
-              <ScrollReveal key={item.step} delayMs={idx * 90}>
-                <div className="flex h-full flex-col justify-between rounded-md border border-line bg-surface p-5">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-primary">
-                      <Layers aria-hidden className="size-3.5" /> Step {item.step}
-                    </span>
-                    <h3 className="mt-2.5 text-base font-bold text-foreground">{item.title}</h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">{item.desc}</p>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </section>
-
-        {/* Full Pricing Section */}
-        <div className="border-t border-line bg-surface">
-          <ScrollReveal>
-            <PricingSection />
-          </ScrollReveal>
         </div>
+
+        <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">From sign-up to the first bill</h2>
+          <ol className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(({ title, text }, i) => (
+              <li key={title} className="border-t-2 border-foreground pt-4">
+                <p aria-hidden className="text-4xl font-semibold tracking-tight text-primary tabular-nums">{i + 1}</p>
+                <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+                <p className="mt-1 text-muted">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="border-t border-line bg-surface"><PricingSection /></div>
       </main>
-
       <SiteFooter />
-
     </div>
   );
 }
