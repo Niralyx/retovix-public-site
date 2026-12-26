@@ -59,7 +59,7 @@ const SECTIONS: LegalSection[] = [
     <Points items={[
       <>You can stop at any time. Write to <MailLink subject="Close my account" /> from the owner’s email address.</>,
       'We may suspend a business that breaks these terms, does not pay, or puts others at risk. We tell the owner the reason. The data is kept while a business is suspended.',
-      'Before your data is deleted, you can ask us for a copy. What happens to it is in the Privacy Policy.',
+      'The owner can download a copy of the shop’s data at any time, under Settings. Do this before you close the account. What happens to the data afterwards is in the Privacy Policy.',
     ]} />
   ) },
   { id: 'liability', title: 'Liability', content: (
