@@ -20,11 +20,13 @@ export function SiteFooter() {
           <a href={APP_LINKS.signup} className={link}>Free trial</a>
           <a href={APP_LINKS.organizations} className={link}>Organizations</a>
           <a href={APP_LINKS.login} className={link}>Sign in</a>
+          <Link to={ROUTES.contact} className={link}>Contact</Link>
         </div>
       </div>
       <div className="border-t border-on-ink/15">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-on-ink/75 sm:px-6">
           <span>&copy; {new Date().getFullYear()} Retovix POS. All rights reserved.</span>
+          <span className="flex gap-4"><Link to={ROUTES.terms} className={link}>Terms of Service</Link><Link to={ROUTES.privacy} className={link}>Privacy Policy</Link></span>
         </div>
       </div>
     </footer>

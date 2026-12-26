@@ -12,6 +12,9 @@ const toApp: NonNullable<RouteObject['loader']> = ({ request }) => {
 export const appRoutes: RouteObject[] = [
   { path: ROUTES.home, lazy: async () => ({ Component: (await import('@/features/saas/pages/LandingPage')).LandingPage }) },
   { path: ROUTES.pricing, lazy: async () => ({ Component: (await import('@/features/saas/pages/PricingPage')).PricingPage }) },
+  { path: ROUTES.terms, lazy: async () => ({ Component: (await import('@/features/legal/TermsPage')).TermsPage }) },
+  { path: ROUTES.privacy, lazy: async () => ({ Component: (await import('@/features/legal/PrivacyPage')).PrivacyPage }) },
+  { path: ROUTES.contact, lazy: async () => ({ Component: (await import('@/features/legal/ContactPage')).ContactPage }) },
   { path: '/organization/*', loader: toApp },
   { path: '/organizations', loader: toApp },
   { path: '*', lazy: async () => ({ Component: (await import('@/features/saas/pages/NotFoundPage')).NotFoundPage }) },
