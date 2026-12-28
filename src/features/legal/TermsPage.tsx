@@ -25,6 +25,7 @@ const SECTIONS: LegalSection[] = [
       <Points items={[
         'A paid plan starts with a free trial of 15 days. You do not need a card for it.',
         'After the trial you can continue with a paid plan or change to the Free plan. We never charge you without your agreement.',
+        'If you do neither, billing, items, stock and customers go on working, and you can download your data. Reports, import, new invitations and new stores wait until you have a paid plan. We tell the owner by email before the trial ends.',
         <>Paid plans are priced for each open store and for a month or a year. The prices are on the <Link to={ROUTES.pricing} className={link}>pricing page</Link>. Tax is added.</>,
         'A new or reopened store raises the price. You see the new price and accept it before the store is added.',
         'We tell you by email at least 30 days before a price rises. The new price applies from your next billing period.',
