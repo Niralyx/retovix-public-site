@@ -5,15 +5,19 @@ import { expect, it, vi } from 'vitest';
 import { PricingSection } from './components/PricingSection';
 import { TryCounter } from './components/TryCounter';
 import { WorkflowShowcase } from './components/WorkflowShowcase';
-import { INCLUDED } from './data/plans';
+import { INCLUDED, PRICING_TIERS } from './data/plans';
 
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ status: 'signedOut' }) }));
 
-it('shows the price for the chosen billing, and one list for every plan', async () => {
+it('shows the price for the chosen billing, what each plan gives, and what all have', async () => {
   render(<MemoryRouter><PricingSection /></MemoryRouter>);
   expect(screen.getByText('₹1,299')).toBeVisible();
   await userEvent.click(screen.getByRole('switch'));
   expect(screen.getByText('₹1,599')).toBeVisible();
+  for (const { name, points } of PRICING_TIERS) {
+    const plan = screen.getByRole('heading', { name }).closest('li') as HTMLElement;
+    expect(within(plan).getAllByRole('listitem').map((item) => item.textContent)).toEqual(points);
+  }
   const list = screen.getByRole('heading', { name: 'Every plan includes' }).nextElementSibling as HTMLElement;
   expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual(INCLUDED);
 });

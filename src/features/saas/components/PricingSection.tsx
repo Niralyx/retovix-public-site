@@ -28,13 +28,16 @@ export function PricingSection({ page = false }: { page?: boolean }) {
       </div>
 
       <ul className="mt-8 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {PRICING_TIERS.map(({ code, name, yearlyPrice, monthlyPrice }) => {
+        {PRICING_TIERS.map(({ code, name, yearlyPrice, monthlyPrice, points }) => {
           const price = yearly ? yearlyPrice : monthlyPrice;
           return (
             <li key={code} className="flex flex-col bg-surface p-6">
               <h3 id={`plan-${code}`} className="text-lg font-semibold">{name}</h3>
               <p className="mt-4 text-5xl font-semibold tracking-tight tabular-nums">{formatInr(price)}</p>
-              <p className="mt-1 mb-6 text-sm text-muted">per location and month{price > 0 && (yearly ? ', billed yearly' : ', billed monthly')}</p>
+              <p className="mt-1 text-sm text-muted">per location and month{price > 0 && (yearly ? ', billed yearly' : ', billed monthly')}</p>
+              <ul className="mt-5 mb-6 flex flex-col gap-2 text-sm">
+                {points.map((text) => <li key={text} className="flex items-start gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />{text}</li>)}
+              </ul>
               <ButtonLink look={price ? 'primary' : 'outline'} className="mt-auto" aria-describedby={`plan-${code}`} to={signupLink(code, billing)}>{price ? 'Start Free Trial' : 'Get Started'}</ButtonLink>
             </li>
           );
