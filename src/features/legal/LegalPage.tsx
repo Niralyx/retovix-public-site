@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { company, isDraft } from '@/config/company';
+import { company, isDraft, isSample } from '@/config/company';
 import { SiteFooter } from '@/features/saas/components/SiteFooter';
 import { SiteHeader } from '@/features/saas/components/SiteHeader';
 
@@ -20,6 +20,16 @@ export const MailLink = ({ subject }: { subject?: string }) => (
 
 export const Points = ({ items }: { items: ReactNode[] }) => <ul className="list-disc space-y-1.5 ps-5">{items.map((item, i) => <li key={i}>{item}</li>)}</ul>;
 
+/** Until the text is valid and the company details are real. */
+export function DraftNote() {
+  if (!isDraft && !isSample) return null;
+  return (
+    <p role="note" className="mt-6 max-w-2xl rounded-md border border-primary bg-primary-subtle px-4 py-3 text-sm font-medium">
+      This is a draft. It is not valid yet.{isSample && ' The company details are samples, not real ones.'}
+    </p>
+  );
+}
+
 /** A long text with its list of sections. */
 export function LegalPage({ title, intro, sections }: { title: string; intro: string; sections: LegalSection[] }) {
   return (
@@ -30,7 +40,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: st
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-2xl text-muted">{intro}</p>
         <p className="mt-2 text-sm text-muted">Valid from <Fill value={company.effectiveFrom} name="date" /></p>
-        {isDraft && <p role="note" className="mt-6 max-w-2xl rounded-md border border-primary bg-primary-subtle px-4 py-3 text-sm font-medium">This is a draft. It is not valid yet.</p>}
+        <DraftNote />
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[16rem_minmax(0,42rem)] lg:gap-16">
           <nav aria-label="On this page" className="text-sm lg:sticky lg:top-24">
             <ol className="space-y-2">{sections.map(({ id, title: name }, i) => <li key={id}><a href={`#${id}`} className={link}>{i + 1}. {name}</a></li>)}</ol>

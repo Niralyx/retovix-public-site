@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ButtonLink } from '@/components/ui/button';
-import { company } from '@/config/company';
+import { company, isSample } from '@/config/company';
 import { ROUTES } from '@/config/routes';
 import { SiteFooter } from '@/features/saas/components/SiteFooter';
 import { SiteHeader } from '@/features/saas/components/SiteHeader';
@@ -31,7 +31,7 @@ export function ContactPage() {
         </ul>
         <section aria-labelledby="company" className="mt-10 text-sm">
           <h2 id="company" className="font-semibold">Company</h2>
-          <p className="mt-1 text-muted"><Fill value={company.legalName} name="legal name of the company" />, <Fill value={company.address} name="registered address" /></p>
+          <p className="mt-1 text-muted"><Fill value={company.legalName} name="legal name of the company" />, <Fill value={company.address} name="registered address" />{isSample && ' (sample details, not real ones)'}</p>
           <p className="mt-3 flex gap-4"><Link to={ROUTES.terms} className="text-primary underline underline-offset-2">Terms of Service</Link><Link to={ROUTES.privacy} className="text-primary underline underline-offset-2">Privacy Policy</Link></p>
         </section>
       </main>
